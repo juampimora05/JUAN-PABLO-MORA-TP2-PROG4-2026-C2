@@ -1,1 +1,263 @@
-<p>registro works!</p>
+
+<main class="auth-page">
+
+  <section class="auth-card registro-card">
+
+    <img
+      src="/picala-logo.png"
+      alt="Logo de Picala"
+      class="auth-logo"
+    >
+
+    <h1>Sumate a Picala</h1>
+
+    <p class="auth-subtitle">
+      Creá tu cuenta y empezá a compartir tu pasión.
+    </p>
+
+    <form
+      [formGroup]="formulario"
+      (ngSubmit)="registrar()"
+      novalidate
+    >
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="nombre">Nombre</label>
+          <input
+            id="nombre"
+            type="text"
+            formControlName="nombre"
+            placeholder="Tu nombre"
+            autocomplete="given-name"
+          >
+
+          @if (
+            formulario.controls.nombre.touched &&
+            formulario.controls.nombre.invalid
+          ) {
+            <small class="error-text">
+              El nombre es obligatorio.
+            </small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="apellido">Apellido</label>
+          <input
+            id="apellido"
+            type="text"
+            formControlName="apellido"
+            placeholder="Tu apellido"
+            autocomplete="family-name"
+          >
+
+          @if (
+            formulario.controls.apellido.touched &&
+            formulario.controls.apellido.invalid
+          ) {
+            <small class="error-text">
+              El apellido es obligatorio.
+            </small>
+          }
+        </div>
+
+      </div>
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="correo">Correo electrónico</label>
+          <input
+            id="correo"
+            type="email"
+            formControlName="correo"
+            placeholder="ejemplo@correo.com"
+            autocomplete="email"
+          >
+
+          @if (
+            formulario.controls.correo.touched &&
+            formulario.controls.correo.invalid
+          ) {
+            <small class="error-text">
+              Ingresá un correo electrónico válido.
+            </small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="usuarioRegistro">
+            Nombre de usuario
+          </label>
+          <input
+            id="usuarioRegistro"
+            type="text"
+            formControlName="usuario"
+            placeholder="Tu usuario"
+            autocomplete="username"
+          >
+
+          @if (
+            formulario.controls.usuario.touched &&
+            formulario.controls.usuario.invalid
+          ) {
+            <small class="error-text">
+              Elegí un nombre de usuario.
+            </small>
+          }
+        </div>
+
+      </div>
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="claveRegistro">Contraseña</label>
+          <input
+            id="claveRegistro"
+            type="password"
+            formControlName="contrasena"
+            placeholder="Creá una contraseña"
+            autocomplete="new-password"
+          >
+
+          @if (
+            formulario.controls.contrasena.touched &&
+            formulario.controls.contrasena.invalid
+          ) {
+            <small class="error-text">
+              Mínimo 8 caracteres, una mayúscula y un número.
+            </small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="repetirClave">
+            Repetir contraseña
+          </label>
+          <input
+            id="repetirClave"
+            type="password"
+            formControlName="repetirContrasena"
+            placeholder="Repetí la contraseña"
+            autocomplete="new-password"
+          >
+
+          @if (
+            formulario.controls.repetirContrasena.touched &&
+            formulario.controls.repetirContrasena.invalid
+          ) {
+            <small class="error-text">
+              Confirmá tu contraseña.
+            </small>
+          }
+        </div>
+
+      </div>
+
+      @if (
+        formulario.hasError('contrasenasDistintas') &&
+        formulario.controls.repetirContrasena.touched
+      ) {
+        <p class="error-text">
+          Las contraseñas no coinciden.
+        </p>
+      }
+
+      <div class="form-group">
+
+        <label for="fechaNacimiento">
+          Fecha de nacimiento
+        </label>
+
+        <input
+          id="fechaNacimiento"
+          type="date"
+          formControlName="fechaNacimiento"
+          [max]="fechaMaxima"
+        >
+
+        @if (
+          formulario.controls.fechaNacimiento.touched &&
+          formulario.controls.fechaNacimiento.invalid
+        ) {
+          <small class="error-text">
+            Ingresá una fecha de nacimiento válida.
+          </small>
+        }
+
+      </div>
+
+      <div class="form-group">
+
+        <label for="descripcion">
+          Contanos un poco sobre vos
+        </label>
+
+        <textarea
+          id="descripcion"
+          rows="3"
+          formControlName="descripcion"
+          placeholder="¿De qué equipo sos? ¿Qué te gusta del fútbol?"
+        ></textarea>
+
+        @if (
+          formulario.controls.descripcion.touched &&
+          formulario.controls.descripcion.invalid
+        ) {
+          <small class="error-text">
+            Escribí una breve descripción.
+          </small>
+        }
+
+      </div>
+
+      <div class="form-group">
+
+        <label for="foto">
+          Foto de perfil (opcional)
+        </label>
+
+        <input
+          id="foto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="seleccionarFoto($event)"
+        >
+
+        @if (errorFoto) {
+          <small class="error-text">
+            {{ errorFoto }}
+          </small>
+        }
+
+        @if (fotoPerfil) {
+          <small class="foto-info">
+            Imagen seleccionada: {{ fotoPerfil.name }}
+          </small>
+        }
+
+      </div>
+
+      <button type="submit" class="btn-primary">
+        Crear mi cuenta
+      </button>
+
+    </form>
+
+    @if (mensaje) {
+      <p class="form-message" role="status">
+        {{ mensaje }}
+      </p>
+    }
+
+    <p class="auth-footer">
+      ¿Ya tenés una cuenta?
+      <a routerLink="/login">Iniciá sesión</a>
+    </p>
+
+  </section>
+
+</main>

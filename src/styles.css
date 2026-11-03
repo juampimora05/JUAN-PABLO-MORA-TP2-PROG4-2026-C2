@@ -1,1 +1,185 @@
-/* You can add global styles to this file, and also import other style files */
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #f7f9fc;
+  background-color: #101e3b;
+
+  --azul: #101e3b;
+  --verde: #19b86c;
+  --verde-hover: #129553;
+  --blanco: #f7f9fc;
+  --gris: #aab8d0;
+  --error: #ff9999;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--verde);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Fondo compartido de Login y Registro */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 16px;
+
+  background:
+    linear-gradient(
+      rgba(8, 18, 40, 0.45),
+      rgba(8, 18, 40, 0.78)
+    ),
+    url('/estadio.jpg') center / cover no-repeat;
+}
+
+/* Tarjeta de formulario */
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  border-radius: 18px;
+  background: rgba(12, 25, 51, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.35);
+}
+
+.auth-card.registro-card {
+  max-width: 680px;
+}
+
+.auth-logo {
+  display: block;
+  width: 145px;
+  max-width: 100%;
+  margin: 0 auto 12px;
+}
+
+.auth-card h1 {
+  text-align: center;
+  font-size: 26px;
+  margin: 8px 0;
+}
+
+.auth-subtitle {
+  color: var(--gris);
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.form-group {
+  margin-bottom: 17px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  border: 1px solid #435573;
+  background: #172b4e;
+  border-radius: 8px;
+  padding: 12px;
+  color: white;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--verde);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #9aabc4;
+}
+
+.form-group input[type="file"] {
+  padding: 10px;
+}
+
+.error-text {
+  display: block;
+  color: var(--error);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.btn-primary {
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  padding: 13px;
+  background: var(--verde);
+  color: #081d16;
+  font-weight: bold;
+}
+
+.btn-primary:hover {
+  background: var(--verde-hover);
+}
+
+.auth-footer {
+  text-align: center;
+  color: var(--gris);
+  font-size: 14px;
+  margin-top: 23px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-message {
+  padding: 12px;
+  margin-top: 16px;
+  border-radius: 8px;
+  background: rgba(25, 184, 108, 0.13);
+  border: 1px solid var(--verde);
+  color: #a5f0c8;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .auth-card {
+    padding: 22px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
