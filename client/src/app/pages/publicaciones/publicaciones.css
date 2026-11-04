@@ -1,0 +1,167 @@
+
+.publicaciones-page {
+  min-height: calc(100vh - 75px);
+  padding: 35px 20px 70px;
+  background: #f2f5f9;
+  color: #17243d;
+}
+
+.contenedor {
+  max-width: 900px;
+  margin: auto;
+}
+
+.bienvenida {
+  padding: 35px;
+  margin-bottom: 35px;
+  border-radius: 15px;
+  color: white;
+
+  background:
+    linear-gradient(
+      120deg,
+      rgba(12, 30, 60, 0.98),
+      rgba(15, 83, 68, 0.9)
+    );
+}
+
+.etiqueta {
+  color: #62e4a5;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.bienvenida h1 {
+  font-size: 30px;
+  margin: 15px 0 10px;
+}
+
+.bienvenida p {
+  color: #dce7ef;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.feed-header h2 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.feed-header span {
+  font-size: 13px;
+  color: #738198;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.publicacion-card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 18px rgba(20, 40, 70, 0.05);
+}
+
+.publicacion-autor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: #d7f7e5;
+  color: #087640;
+  font-weight: bold;
+}
+
+.autor-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.autor-datos strong {
+  font-size: 15px;
+}
+
+.autor-datos span {
+  color: #778397;
+  font-size: 12px;
+}
+
+.publicacion-contenido {
+  padding: 20px 0;
+}
+
+.publicacion-contenido h3 {
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+
+.publicacion-contenido p {
+  color: #4c5a70;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.publicacion-acciones {
+  display: flex;
+  gap: 25px;
+  border-top: 1px solid #edf0f3;
+  padding-top: 18px;
+  color: #6b7789;
+  font-size: 14px;
+}
+
+.sin-publicaciones {
+  text-align: center;
+  padding: 35px;
+  background: white;
+  border-radius: 14px;
+}
+
+@media (max-width: 600px) {
+  .bienvenida {
+    padding: 25px;
+  }
+
+  .bienvenida h1 {
+    font-size: 24px;
+  }
+
+  .feed-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .publicacion-card {
+    padding: 18px;
+  }
+
+  .publicacion-acciones {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+}

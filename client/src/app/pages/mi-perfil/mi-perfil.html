@@ -1,0 +1,111 @@
+
+<app-navbar></app-navbar>
+
+<main class="perfil-page">
+
+  <div class="perfil-contenedor">
+
+    <section class="perfil-card">
+
+      <div class="perfil-portada">
+        <span>MI PERFIL FUTBOLERO</span>
+      </div>
+
+      <div class="perfil-contenido">
+
+        <div class="perfil-encabezado">
+
+          <div class="perfil-avatar">
+
+            @if (usuario.foto) {
+              <img
+                [src]="usuario.foto"
+                [alt]="'Foto de ' + nombreCompleto"
+              >
+            } @else {
+              <span>{{ iniciales }}</span>
+            }
+
+          </div>
+
+          <div class="perfil-identidad">
+
+            <h1>{{ nombreCompleto }}</h1>
+
+            <p>
+              &#64;{{ usuario.usuario }}
+            </p>
+
+            <span class="perfil-etiqueta">
+              {{ usuario.perfil }}
+            </span>
+
+          </div>
+
+        </div>
+
+        <div class="perfil-seccion">
+
+          <h2>Sobre mí</h2>
+
+          <p class="descripcion">
+            {{ usuario.descripcion }}
+          </p>
+
+        </div>
+
+        <div class="perfil-seccion">
+
+          <h2>Información personal</h2>
+
+          <div class="datos-grid">
+
+            <div class="dato">
+              <span>Nombre</span>
+              <strong>{{ usuario.nombre }}</strong>
+            </div>
+
+            <div class="dato">
+              <span>Apellido</span>
+              <strong>{{ usuario.apellido }}</strong>
+            </div>
+
+            <div class="dato">
+              <span>Correo electrónico</span>
+              <strong>{{ usuario.correo }}</strong>
+            </div>
+
+            <div class="dato">
+              <span>Fecha de nacimiento</span>
+              <strong>{{ usuario.fechaNacimiento }}</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="mis-publicaciones">
+
+      <h2>Mis publicaciones</h2>
+
+      <div class="publicaciones-vacio">
+        <div class="icono-pelota">⚽</div>
+
+        <h3>Todavía no hay publicaciones</h3>
+
+        <p>
+          Tus publicaciones aparecerán en esta sección
+          cuando comiences a compartir contenido.
+        </p>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</main>

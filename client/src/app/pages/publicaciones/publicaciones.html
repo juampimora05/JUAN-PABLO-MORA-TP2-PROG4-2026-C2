@@ -1,0 +1,84 @@
+
+<app-navbar></app-navbar>
+
+<main class="publicaciones-page">
+
+  <div class="contenedor">
+
+    <section class="bienvenida">
+      <span class="etiqueta">LA COMUNIDAD FUTBOLERA</span>
+
+      <h1>La pasión se comparte ⚽</h1>
+
+      <p>
+        Bienvenido a Picala, el lugar donde se habla
+        de fútbol dentro y fuera de la cancha.
+      </p>
+    </section>
+
+    <div class="feed-header">
+      <h2>Últimas publicaciones</h2>
+      <span>Comunidad Picala</span>
+    </div>
+
+    <section class="feed">
+
+      @for (publicacion of publicaciones; track publicacion.id) {
+
+        <article class="publicacion-card">
+
+          <div class="publicacion-autor">
+
+            <div class="avatar">
+              {{ publicacion.iniciales }}
+            </div>
+
+            <div class="autor-datos">
+              <strong>{{ publicacion.nombre }}</strong>
+
+              <span>
+                @{{ publicacion.usuario }} ·
+                {{ publicacion.fecha }}
+              </span>
+            </div>
+
+          </div>
+
+          <div class="publicacion-contenido">
+
+            <h3>{{ publicacion.titulo }}</h3>
+
+            <p>{{ publicacion.mensaje }}</p>
+
+          </div>
+
+          <div class="publicacion-acciones">
+
+            <span>
+              ♡ {{ publicacion.meGusta }} Me gusta
+            </span>
+
+            <span>
+              ☏ {{ publicacion.comentarios }} Comentarios
+            </span>
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="sin-publicaciones">
+          <h3>No hay publicaciones todavía</h3>
+          <p>
+            Las publicaciones aparecerán en esta sección.
+          </p>
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+</main>

@@ -1,0 +1,78 @@
+
+.navbar {
+  background: #101e3b;
+  border-bottom: 2px solid #19b86c;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar-contenido {
+  max-width: 1150px;
+  margin: auto;
+  min-height: 75px;
+  padding: 10px 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.marca img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+nav a {
+  color: #c5d0df;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 8px 0;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+nav a:hover,
+nav a.activo {
+  color: #19b86c;
+  border-bottom-color: #19b86c;
+}
+
+@media (max-width: 600px) {
+  .navbar-contenido {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .marca {
+    font-size: 20px;
+  }
+
+  nav {
+    gap: 18px;
+  }
+
+  nav a {
+    font-size: 13px;
+  }
+}
