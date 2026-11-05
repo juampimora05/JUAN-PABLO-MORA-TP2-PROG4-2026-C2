@@ -1,0 +1,38 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+export interface UsuarioRegistrado {
+  id: string;
+  nombre: string;
+  apellido: string;
+  correo: string;
+  usuario: string;
+  fechaNacimiento: string;
+  descripcion: string;
+  fotoPerfil: string;
+  perfil: string;
+}
+
+export interface RespuestaRegistro {
+  mensaje: string;
+  usuario: UsuarioRegistrado;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+
+  private http = inject(HttpClient);
+
+  private apiUrl =
+    'http://localhost:3000/api/autenticacion';
+
+  registrar(datos: FormData) {
+    return this.http.post<RespuestaRegistro>(
+      `${this.apiUrl}/registro`,
+      datos
+    );
+  }
+
+}

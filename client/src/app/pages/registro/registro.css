@@ -14,3 +14,88 @@ textarea {
 input[type="date"] {
   color-scheme: dark;
 }
+
+
+.btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.registro-exitoso {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 10px;
+
+  background: rgba(25, 184, 108, 0.12);
+  border: 1px solid #19b86c;
+
+  color: #e1ffed;
+  text-align: center;
+}
+
+.registro-exitoso h3 {
+  margin-top: 0;
+  color: #69e8a7;
+}
+
+.registro-exitoso p {
+  line-height: 1.6;
+}
+
+.btn-ir-login {
+  display: block;
+  margin-top: 18px;
+  padding: 12px;
+
+  background: #19b86c;
+  color: #081d16;
+
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.btn-ir-login:hover {
+  background: #129553;
+  text-decoration: none;
+}
+
+.registro-error {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 8px;
+
+  background: rgba(255, 80, 80, 0.12);
+  border: 1px solid #ed7777;
+  color: #ffb4b4;
+
+  font-size: 14px;
+  text-align: center;
+}
+
+
+.error-imagen {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 8px;
+
+  background: rgba(230, 65, 65, 0.15);
+  border: 1px solid #e65a5a;
+  color: #ffb1b1;
+
+  font-size: 13px;
+}
+
+.imagen-correcta {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 8px;
+
+  background: rgba(25, 184, 108, 0.13);
+  border: 1px solid #19b86c;
+  color: #a5f0c8;
+
+  font-size: 13px;
+}
+
+
