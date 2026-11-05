@@ -1,4 +1,37 @@
-import { Controller } from '@nestjs/common';
+
+import {
+  Body,
+  Controller,
+  Post,
+  UploadedFile,
+  UseInterceptors
+} from '@nestjs/common';
+
+import { FileInterceptor } from '@nestjs/platform-express';
+
+import { AutenticacionService } from './autenticacion.service';
+import { RegistroDto } from './dto/registro.dto';
 
 @Controller('autenticacion')
-export class AutenticacionController {}
+export class AutenticacionController {
+
+  constructor(
+    private autenticacionService: AutenticacionService
+  ) {}
+
+  @Post('registro')
+  @UseInterceptors(
+    FileInterceptor('fotoPerfil', {
+      limits: {
+        fileSize: 2 * 1024 * 1024,
+        files: 1
+      }
+    })
+  )
+  registrar(
+    @Body() datos: RegistroDto,
+    @UploadedFile() foto?: Express.Multer.File
+  ) {
+    return this.autenticacionService.registrar(datos, foto);
+  }
+}

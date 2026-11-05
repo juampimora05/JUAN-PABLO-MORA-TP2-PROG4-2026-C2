@@ -8,6 +8,7 @@ import { AppService } from './app.service';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { AutenticacionModule } from './autenticacion/autenticacion.module';
 import { PublicacionesModule } from './publicaciones/publicaciones.module';
+import { CloudinaryModule } from './cloudinary/cloudinary.module';
 
 @Module({
   imports: [
@@ -30,7 +31,8 @@ import { PublicacionesModule } from './publicaciones/publicaciones.module';
 
     UsuariosModule,
     AutenticacionModule,
-    PublicacionesModule
+    PublicacionesModule,
+    CloudinaryModule
   ],
   controllers: [AppController],
   providers: [AppService]
