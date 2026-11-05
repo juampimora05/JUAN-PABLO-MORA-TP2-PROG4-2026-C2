@@ -1,11 +1,15 @@
+import { Component, inject } from '@angular/core';
 
-import { Component } from '@angular/core';
 import {
   FormBuilder,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+
+import { HttpErrorResponse } from '@angular/common/http';
+import { Router, RouterLink } from '@angular/router';
+
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-login',
@@ -15,34 +19,88 @@ import { RouterLink } from '@angular/router';
 })
 export class Login {
 
-  formulario;
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
-  mensaje = '';
+  formulario = this.fb.group({
+    usuario: ['', Validators.required],
+    contrasena: ['', Validators.required]
+  });
 
-  constructor(private fb: FormBuilder) {
-    this.formulario = this.fb.group({
-      usuario: ['', Validators.required],
-      contrasena: [
-        '',
-        [
-          Validators.required,
-          Validators.minLength(8),
-          Validators.pattern(/^(?=.*[A-Z])(?=.*\d).{8,}$/)
-        ]
-      ]
-    });
-  }
+  mensajeError = '';
+  cargando = false;
 
   ingresar() {
-    this.mensaje = '';
 
+    this.mensajeError = '';
+
+    // Evitamos envíos duplicados.
+    if (this.cargando) {
+      return;
+    }
+
+    // Comprobamos el formulario.
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
       return;
     }
 
-    // Próximamente se conectará con NestJS.
-    this.mensaje =
-      'Formulario válido. Falta conectar el inicio de sesión.';
+    const valores = this.formulario.getRawValue();
+
+    const datos = {
+      usuario: valores.usuario ?? '',
+      contrasena: valores.contrasena ?? ''
+    };
+
+    this.cargando = true;
+
+    this.authService.iniciarSesion(datos).subscribe({
+
+      next: (respuesta) => {
+
+        this.cargando = false;
+
+        // El servidor comprobó las credenciales.
+        // La sesión con JWT se implementará después.
+        console.log(respuesta.mensaje);
+
+        this.router.navigate(['/publicaciones']);
+      },
+
+      error: (error: HttpErrorResponse) => {
+
+        this.cargando = false;
+
+        if (error.status === 401) {
+
+          this.mensajeError =
+            'Usuario o contraseña incorrectos.';
+
+        } else if (error.status === 403) {
+
+          this.mensajeError =
+            'Tu cuenta está deshabilitada. No podés ingresar.';
+
+        } else if (error.status === 400) {
+
+          this.mensajeError =
+            'Completá correctamente los campos.';
+
+        } else if (error.status === 0) {
+
+          this.mensajeError =
+            'No se pudo conectar con el servidor.';
+
+        } else {
+
+          this.mensajeError =
+            'Ocurrió un error. Intentá nuevamente.';
+
+        }
+      }
+
+    });
+
   }
 }

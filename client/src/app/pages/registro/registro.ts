@@ -10,7 +10,7 @@ import {
 } from '@angular/forms';
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 
 import { AuthService } from '../../services/auth';
 
@@ -51,6 +51,7 @@ export class Registro {
 
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private router = inject(Router);
 
   formulario = this.fb.group({
     nombre: ['', Validators.required],
@@ -184,46 +185,49 @@ export class Registro {
     this.cargando = true;
 
     // Enviamos el formulario a NestJS.
+    
     this.authService.registrar(datos).subscribe({
 
       next: (respuesta) => {
+
         this.cargando = false;
+
+        console.log(respuesta.mensaje);
+
+        // El usuario fue registrado correctamente.
         this.registroExitoso = true;
-        this.mensaje = respuesta.mensaje;
+
+        // Redirigimos automáticamente al Login.
+        this.router.navigate(['/login']);
+
       },
 
       error: (error: HttpErrorResponse) => {
+
         this.cargando = false;
 
-        // Mostramos mensajes sin utilizar alert().
-        if (error.status === 409) {
+        const mensaje = error.error?.message;
 
-          this.errorServidor =
-            typeof error.error?.message === 'string'
-              ? error.error.message
-              : 'El correo o usuario ya está registrado.';
-
-        } else if (error.status === 400) {
-
-          const mensajes = error.error?.message;
-
-          this.errorServidor = Array.isArray(mensajes)
-            ? mensajes.join(' ')
-            : typeof mensajes === 'string'
-              ? mensajes
-              : 'Revisá los datos del formulario.';
-
-        } else if (error.status === 0) {
+        if (error.status === 0) {
 
           this.errorServidor =
             'No se pudo conectar con el servidor.';
 
+        } else if (Array.isArray(mensaje)) {
+
+          this.errorServidor = mensaje.join(' ');
+
+        } else if (typeof mensaje === 'string') {
+
+          this.errorServidor = mensaje;
+
         } else {
 
           this.errorServidor =
-            'Ocurrió un error al crear la cuenta.';
+            'Ocurrió un error al registrar la cuenta.';
 
         }
+
       }
 
     });

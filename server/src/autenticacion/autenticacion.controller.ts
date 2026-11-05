@@ -2,6 +2,7 @@
 import {
   Body,
   Controller,
+  HttpCode,
   Post,
   UploadedFile,
   UseInterceptors
@@ -11,6 +12,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 import { AutenticacionService } from './autenticacion.service';
 import { RegistroDto } from './dto/registro.dto';
+import { LoginDto } from './dto/login.dto';
 
 @Controller('autenticacion')
 export class AutenticacionController {
@@ -34,4 +36,13 @@ export class AutenticacionController {
   ) {
     return this.autenticacionService.registrar(datos, foto);
   }
+
+  
+  @Post('login')
+  @HttpCode(200)
+  login(@Body() datos: LoginDto) {
+    return this.autenticacionService.login(datos);
+  }
+
+
 }

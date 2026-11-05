@@ -1,14 +1,16 @@
 import {
   BadRequestException,
   ConflictException,
-  Injectable
+  Injectable, ForbiddenException,
+  UnauthorizedException
 } from '@nestjs/common';
 
-import { hash } from 'bcryptjs';
+import { hash, compare } from 'bcryptjs';
 
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { RegistroDto } from './dto/registro.dto';
+import { LoginDto } from './dto/login.dto';
 
 @Injectable()
 export class AutenticacionService {
@@ -133,4 +135,56 @@ export class AutenticacionService {
       throw error;
     }
   }
+
+  
+  async login(datos: LoginDto) {
+
+    // 1. Buscar por correo o nombre de usuario.
+    const usuario = await this.usuariosService.buscarParaLogin(
+      datos.usuario
+    );
+
+    // 2. Comprobar que exista el usuario.
+    if (!usuario) {
+      throw new UnauthorizedException(
+        'Usuario o contraseña incorrectos'
+      );
+    }
+
+    // 3. Comparar la contraseña con el hash de MongoDB.
+    const contrasenaCorrecta = await compare(
+      datos.contrasena,
+      usuario.contrasena
+    );
+
+    if (!contrasenaCorrecta) {
+      throw new UnauthorizedException(
+        'Usuario o contraseña incorrectos'
+      );
+    }
+
+    // 4. Comprobar si la cuenta está habilitada.
+    if (!usuario.activo) {
+      throw new ForbiddenException(
+        'Tu cuenta está deshabilitada. No podés ingresar.'
+      );
+    }
+
+    // 5. Devolver los datos públicos del usuario.
+    return {
+      mensaje: 'Credenciales correctas',
+      usuario: {
+        id: usuario.id,
+        nombre: usuario.nombre,
+        apellido: usuario.apellido,
+        correo: usuario.correo,
+        usuario: usuario.usuario,
+        fechaNacimiento: usuario.fechaNacimiento,
+        descripcion: usuario.descripcion,
+        fotoPerfil: usuario.fotoPerfil,
+        perfil: usuario.perfil
+      }
+    };
+  }
+
 }

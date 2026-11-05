@@ -52,4 +52,19 @@ export class UsuariosService {
     }
   }
 
+  
+  async buscarParaLogin(identificador: string) {
+
+    const valor = identificador.trim().toLowerCase();
+
+    return this.usuarioModel.findOne({
+      $or: [
+        { correo: valor },
+        { usuario: valor }
+      ]
+    }).select('+contrasena');
+
+  }
+
+
 }

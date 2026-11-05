@@ -1,0 +1,18 @@
+
+.login-error {
+  margin-bottom: 18px;
+  padding: 13px;
+  border-radius: 8px;
+
+  background: rgba(230, 65, 65, 0.14);
+  border: 1px solid #e65a5a;
+
+  color: #ffb1b1;
+  font-size: 14px;
+  text-align: center;
+}
+
+.btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

@@ -23,7 +23,9 @@
 
       <div class="form-group">
 
-        <label for="usuario">Usuario o correo</label>
+        <label for="usuario">
+          Usuario o correo
+        </label>
 
         <input
           id="usuario"
@@ -35,7 +37,7 @@
 
         @if (
           formulario.controls.usuario.touched &&
-          formulario.controls.usuario.hasError('required')
+          formulario.controls.usuario.invalid
         ) {
           <small class="error-text">
             Ingresá tu usuario o correo.
@@ -46,7 +48,9 @@
 
       <div class="form-group">
 
-        <label for="contrasena">Contraseña</label>
+        <label for="contrasena">
+          Contraseña
+        </label>
 
         <input
           id="contrasena"
@@ -61,24 +65,34 @@
           formulario.controls.contrasena.invalid
         ) {
           <small class="error-text">
-            La contraseña debe tener 8 caracteres,
-            una mayúscula y un número.
+            Ingresá tu contraseña.
           </small>
         }
 
       </div>
 
-      <button type="submit" class="btn-primary">
-        Ingresar
+      @if (mensajeError) {
+        <div
+          class="login-error"
+          role="alert"
+        >
+          {{ mensajeError }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="cargando"
+      >
+        @if (cargando) {
+          Ingresando...
+        } @else {
+          Ingresar
+        }
       </button>
 
     </form>
-
-    @if (mensaje) {
-      <p class="form-message" role="status">
-        {{ mensaje }}
-      </p>
-    }
 
     <p class="auth-footer">
       ¿Todavía no tenés cuenta?

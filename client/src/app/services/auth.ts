@@ -18,6 +18,18 @@ export interface RespuestaRegistro {
   usuario: UsuarioRegistrado;
 }
 
+
+export interface DatosLogin {
+  usuario: string;
+  contrasena: string;
+}
+
+export interface RespuestaLogin {
+  mensaje: string;
+  usuario: UsuarioRegistrado;
+}
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -34,5 +46,14 @@ export class AuthService {
       datos
     );
   }
+
+  
+  iniciarSesion(datos: DatosLogin) {
+    return this.http.post<RespuestaLogin>(
+      `${this.apiUrl}/login`,
+      datos
+    );
+  }
+
 
 }
