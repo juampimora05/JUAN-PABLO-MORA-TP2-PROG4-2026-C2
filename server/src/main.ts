@@ -1,13 +1,18 @@
-
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+
   const app = await NestFactory.create(AppModule);
 
+  const frontendUrl = process.env.FRONTEND_URL;
+
   app.enableCors({
-    origin: 'http://localhost:4200'
+    origin: [
+      'http://localhost:4200',
+      ...(frontendUrl ? [frontendUrl] : [])
+    ]
   });
 
   app.setGlobalPrefix('api');
@@ -23,4 +28,3 @@ async function bootstrap() {
 }
 
 bootstrap();
-
