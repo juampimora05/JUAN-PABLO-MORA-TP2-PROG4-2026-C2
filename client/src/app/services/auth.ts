@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 export interface UsuarioRegistrado {
   id: string;
@@ -37,8 +38,7 @@ export class AuthService {
 
   private http = inject(HttpClient);
 
-  private apiUrl =
-    'http://localhost:3000/api/autenticacion';
+  private apiUrl = `${environment.apiUrl}/autenticacion`;
 
   registrar(datos: FormData) {
     return this.http.post<RespuestaRegistro>(
