@@ -5,7 +5,10 @@ import {
   HttpCode,
   Post,
   UploadedFile,
-  UseInterceptors
+  UseInterceptors,
+  Get,
+  Req,
+  UseGuards
 } from '@nestjs/common';
 
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -13,6 +16,9 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { AutenticacionService } from './autenticacion.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
+
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import type { RequestAutenticado } from './guards/jwt-auth.guard';
 
 @Controller('autenticacion')
 export class AutenticacionController {
@@ -43,6 +49,19 @@ export class AutenticacionController {
   login(@Body() datos: LoginDto) {
     return this.autenticacionService.login(datos);
   }
+
+
+  @Get('mi-sesion')
+  @UseGuards(JwtAuthGuard)
+  miSesion(@Req() request: RequestAutenticado) {
+
+    return {
+      mensaje: 'Token válido',
+      usuario: request.usuarioActual
+    };
+
+  }
+
 
 
 }

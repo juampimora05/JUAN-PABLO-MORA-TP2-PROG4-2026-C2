@@ -11,13 +11,15 @@ import { UsuariosService } from '../usuarios/usuarios.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AutenticacionService {
 
   constructor(
     private usuariosService: UsuariosService,
-    private cloudinaryService: CloudinaryService
+    private cloudinaryService: CloudinaryService,
+    private jwtService: JwtService
   ) {}
 
   async registrar(
@@ -170,9 +172,17 @@ export class AutenticacionService {
       );
     }
 
-    // 5. Devolver los datos públicos del usuario.
+    
+    // 5. Generar el token JWT.
+    const token = await this.jwtService.signAsync({
+      sub: usuario.id,
+      perfil: usuario.perfil
+    });
+
+    // 6. Devolver el token y los datos públicos.
     return {
       mensaje: 'Credenciales correctas',
+      access_token: token,
       usuario: {
         id: usuario.id,
         nombre: usuario.nombre,
@@ -185,6 +195,7 @@ export class AutenticacionService {
         perfil: usuario.perfil
       }
     };
+
   }
 
 }

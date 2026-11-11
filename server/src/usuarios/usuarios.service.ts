@@ -67,4 +67,10 @@ export class UsuariosService {
   }
 
 
+  async buscarPorId(id: string) {
+    return this.usuarioModel.findById(id);
+  }
+
+
+
 }
