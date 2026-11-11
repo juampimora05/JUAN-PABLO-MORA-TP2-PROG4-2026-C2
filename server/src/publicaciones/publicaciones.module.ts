@@ -12,6 +12,8 @@ import {
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { AutenticacionModule } from '../autenticacion/autenticacion.module';
 
+import { CloudinaryModule } from '../cloudinary/cloudinary.module';
+
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -21,7 +23,8 @@ import { AutenticacionModule } from '../autenticacion/autenticacion.module';
       }
     ]),
     UsuariosModule,
-    AutenticacionModule
+    AutenticacionModule,
+    CloudinaryModule
   ],
   controllers: [PublicacionesController],
   providers: [PublicacionesService]

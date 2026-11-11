@@ -1,62 +1,53 @@
 
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+
 import { Navbar } from '../../components/navbar/navbar';
 
-// Representa la estructura de una publicación.
-interface Publicacion {
-  id: number;
-  usuario: string;
-  nombre: string;
-  iniciales: string;
-  titulo: string;
-  mensaje: string;
-  fecha: string;
-  meGusta: number;
-  comentarios: number;
-}
+import {
+  PublicacionesService,
+  Publicacion
+} from '../../services/publicacion';
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [Navbar],
+  imports: [Navbar, DatePipe],
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.css'
 })
-export class Publicaciones {
+export class Publicaciones implements OnInit {
 
-  publicaciones: Publicacion[] = [
-    {
-      id: 1,
-      usuario: 'futbolero10',
-      nombre: 'Nicolás Fernández',
-      iniciales: 'NF',
-      titulo: '¿Cuál fue el mejor gol que viste?',
-      mensaje: 'Para mí, los mejores goles son los que aparecen en los partidos importantes. ¿Cuál recuerdan ustedes?',
-      fecha: 'Hoy',
-      meGusta: 24,
-      comentarios: 8
-    },
-    {
-      id: 2,
-      usuario: 'mariafutbol',
-      nombre: 'María López',
-      iniciales: 'ML',
-      titulo: 'El fútbol se vive en la cancha',
-      mensaje: 'No hay nada como ir a la cancha con amigos, cantar los 90 minutos y alentar a tu equipo.',
-      fecha: 'Ayer',
-      meGusta: 36,
-      comentarios: 12
-    },
-    {
-      id: 3,
-      usuario: 'elenganche',
-      nombre: 'Lucas Rodríguez',
-      iniciales: 'LR',
-      titulo: '¿Qué prefieren: un gran 9 o un buen 10?',
-      mensaje: 'Abro debate: ¿un delantero que siempre hace goles o un enganche que maneja todo el partido?',
-      fecha: 'Hace 2 días',
-      meGusta: 18,
-      comentarios: 15
-    }
-  ];
+  private publicacionesService = inject(PublicacionesService);
+
+  publicaciones: Publicacion[] = [];
+
+  cargando = false;
+  error = '';
+
+  ngOnInit(): void {
+    this.cargarPublicaciones();
+  }
+
+  cargarPublicaciones(): void {
+
+    this.cargando = true;
+    this.error = '';
+
+    this.publicacionesService.listar().subscribe({
+
+      next: (respuesta) => {
+        this.publicaciones = respuesta.publicaciones;
+        this.cargando = false;
+      },
+
+      error: (error) => {
+        console.error('Error al cargar publicaciones:', error);
+
+        this.error = 'No se pudieron cargar las publicaciones.';
+        this.cargando = false;
+      }
+
+    });
+  }
 
 }

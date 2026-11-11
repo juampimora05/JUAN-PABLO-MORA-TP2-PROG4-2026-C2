@@ -21,63 +21,106 @@
       <span>Comunidad Picala</span>
     </div>
 
+    
     <section class="feed">
 
-      @for (publicacion of publicaciones; track publicacion.id) {
-
-        <article class="publicacion-card">
-
-          <div class="publicacion-autor">
-
-            <div class="avatar">
-              {{ publicacion.iniciales }}
-            </div>
-
-            <div class="autor-datos">
-              <strong>{{ publicacion.nombre }}</strong>
-
-              <span>
-                @{{ publicacion.usuario }} ·
-                {{ publicacion.fecha }}
-              </span>
-            </div>
-
-          </div>
-
-          <div class="publicacion-contenido">
-
-            <h3>{{ publicacion.titulo }}</h3>
-
-            <p>{{ publicacion.mensaje }}</p>
-
-          </div>
-
-          <div class="publicacion-acciones">
-
-            <span>
-              ♡ {{ publicacion.meGusta }} Me gusta
-            </span>
-
-            <span>
-              ☏ {{ publicacion.comentarios }} Comentarios
-            </span>
-
-          </div>
-
-        </article>
-
-      } @empty {
+      @if (cargando) {
 
         <div class="sin-publicaciones">
-          <h3>No hay publicaciones todavía</h3>
-          <p>
-            Las publicaciones aparecerán en esta sección.
-          </p>
+          <p>Cargando publicaciones...</p>
         </div>
+
+      } @else if (error) {
+
+        <div class="sin-publicaciones">
+          <h3>Ocurrió un problema</h3>
+          <p>{{ error }}</p>
+
+          <button type="button" (click)="cargarPublicaciones()">
+            Reintentar
+          </button>
+        </div>
+
+      } @else {
+
+        @for (publicacion of publicaciones; track publicacion._id) {
+
+          <article class="publicacion-card">
+
+            <div class="publicacion-autor">
+
+              <div class="avatar">
+
+                @if (publicacion.autor?.fotoPerfil) {
+                  <img
+                    [src]="publicacion.autor?.fotoPerfil"
+                    alt="Foto de perfil"
+                    class="avatar-imagen"
+                  />
+                } @else {
+                  {{ (publicacion.autor?.nombre || '?').charAt(0) }}
+                }
+
+              </div>
+
+              <div class="autor-datos">
+
+                <strong>
+                  {{ publicacion.autor?.nombre || 'Usuario' }}
+                  {{ publicacion.autor?.apellido || 'no disponible' }}
+                </strong>
+
+                <span>
+                  @{{ publicacion.autor?.usuario || 'usuario' }}
+                  ·
+                  {{ publicacion.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </span>
+
+              </div>
+
+            </div>
+
+            <div class="publicacion-contenido">
+
+              <h3>{{ publicacion.titulo }}</h3>
+
+              <p>{{ publicacion.mensaje }}</p>
+
+              @if (publicacion.imagen) {
+                <img
+                  [src]="publicacion.imagen"
+                  [alt]="publicacion.titulo"
+                  class="publicacion-imagen"
+                />
+              }
+
+            </div>
+
+            <div class="publicacion-acciones">
+
+              <span>
+                ♡ {{ publicacion.meGusta.length }} Me gusta
+              </span>
+
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <div class="sin-publicaciones">
+            <h3>No hay publicaciones todavía</h3>
+            <p>
+              Las publicaciones aparecerán en esta sección.
+            </p>
+          </div>
+
+        }
 
       }
 
     </section>
+
 
   </div>
 

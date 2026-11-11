@@ -29,7 +29,7 @@ export class CloudinaryService {
   }
 
 
-  async subirImagen(archivo: Express.Multer.File) {
+  async subirImagen(archivo: Express.Multer.File, carpeta = 'picala/perfiles') {
 
     // Validamos el archivo recibido.
     if (!archivo || !archivo.buffer) {
@@ -96,7 +96,7 @@ export class CloudinaryService {
 
       // Subimos la imagen a Cloudinary.
       const resultado = await cloudinary.uploader.upload(uri, {
-        folder: 'picala/perfiles',
+        folder: carpeta,
         public_id: randomUUID(),
         resource_type: 'image'
       });
