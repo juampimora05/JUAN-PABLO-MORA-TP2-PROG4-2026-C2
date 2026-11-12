@@ -15,6 +15,13 @@ import {
   UsuarioRegistrado
 } from '../../services/auth';
 
+
+import {
+  PublicacionesService,
+  Publicacion
+} from '../../services/publicacion';
+
+
 @Component({
   selector: 'app-mi-perfil',
   imports: [Navbar, DatePipe],
@@ -26,6 +33,13 @@ export class MiPerfil implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private publicacionesService = inject(PublicacionesService);
+
+  misPublicaciones: Publicacion[] = [];
+
+  cargandoPublicaciones = false;
+  errorPublicaciones = '';
+
 
   usuario: UsuarioRegistrado | null = null;
 
@@ -34,6 +48,7 @@ export class MiPerfil implements OnInit {
 
   ngOnInit(): void {
     this.cargarPerfil();
+    this.cargarMisPublicaciones();
   }
 
   cargarPerfil(): void {
@@ -95,5 +110,48 @@ export class MiPerfil implements OnInit {
       this.usuario.apellido.charAt(0)
     ).toUpperCase();
   }
+
+
+  cargarMisPublicaciones(): void {
+
+    this.cargandoPublicaciones = true;
+    this.errorPublicaciones = '';
+
+    this.publicacionesService.listarMisUltimas().subscribe({
+
+      next: (respuesta) => {
+
+        this.misPublicaciones = respuesta.publicaciones;
+
+        this.cargandoPublicaciones = false;
+
+        this.cdr.markForCheck();
+      },
+
+      error: (error) => {
+
+        console.error(
+          'Error al cargar mis publicaciones:',
+          error
+        );
+
+        this.cargandoPublicaciones = false;
+
+        if (error.status === 401) {
+
+          this.authService.cerrarSesion();
+          this.router.navigate(['/login']);
+
+          return;
+        }
+
+        this.errorPublicaciones =
+          'No se pudieron cargar tus publicaciones.';
+
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
 
 }

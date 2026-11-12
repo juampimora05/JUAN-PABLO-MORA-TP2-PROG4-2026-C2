@@ -119,24 +119,91 @@
 
       </section>
 
+      
       <section class="mis-publicaciones">
 
-        <h2>Mis publicaciones</h2>
+        <h2>Mis últimas publicaciones ⚽</h2>
 
-        <div class="publicaciones-vacio">
+        @if (cargandoPublicaciones) {
 
-          <div class="icono-pelota">⚽</div>
+          <div class="publicaciones-vacio">
+            <p>Cargando tus publicaciones...</p>
+          </div>
 
-          <h3>Próximamente</h3>
+        } @else if (errorPublicaciones) {
 
-          <p>
-            En el siguiente paso mostraremos
-            tus últimas tres publicaciones.
-          </p>
+          <div class="publicaciones-vacio">
 
-        </div>
+            <p>{{ errorPublicaciones }}</p>
+
+            <button
+              type="button"
+              (click)="cargarMisPublicaciones()"
+            >
+              Reintentar
+            </button>
+
+          </div>
+
+        } @else {
+
+          @for (publicacion of misPublicaciones; track publicacion._id) {
+
+            <article class="perfil-publicacion">
+
+              <div class="perfil-publicacion-encabezado">
+
+                <h3>{{ publicacion.titulo }}</h3>
+
+                <span>
+                  {{ publicacion.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </span>
+
+              </div>
+
+              <p>{{ publicacion.mensaje }}</p>
+
+              @if (publicacion.imagen) {
+
+                <img
+                  class="perfil-publicacion-imagen"
+                  [src]="publicacion.imagen"
+                  [alt]="publicacion.titulo"
+                />
+
+              }
+
+              <div class="perfil-publicacion-acciones">
+
+                <span>
+                  ♥ {{ publicacion.meGusta.length }} Me gusta
+                </span>
+
+              </div>
+
+            </article>
+
+          } @empty {
+
+            <div class="publicaciones-vacio">
+
+              <div class="icono-pelota">⚽</div>
+
+              <h3>Todavía no publicaste nada</h3>
+
+              <p>
+                Cuando compartas algo con la comunidad,
+                tus últimas publicaciones aparecerán aquí.
+              </p>
+
+            </div>
+
+          }
+
+        }
 
       </section>
+
 
     }
 

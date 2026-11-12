@@ -169,4 +169,23 @@ export class PublicacionesController {
     );
   }
 
+  @Get('mis-ultimas')
+  @UseGuards(JwtAuthGuard)
+  async listarMisUltimas(
+    @Req() request: RequestAutenticado
+  ) {
+
+    const usuarioId = request.usuarioActual!.id;
+
+    const publicaciones =
+      await this.publicacionesService.listarMisUltimas(
+        usuarioId
+      );
+
+    return {
+      mensaje: 'Últimas publicaciones obtenidas correctamente',
+      publicaciones
+    };
+  }
+
 }

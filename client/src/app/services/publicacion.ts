@@ -88,7 +88,6 @@ export class PublicacionesService {
     );
   }
 
-
   eliminar(publicacionId: string) {
 
     const token = this.authService.obtenerToken();
@@ -103,6 +102,23 @@ export class PublicacionesService {
     );
   }
 
+
+  listarMisUltimas() {
+
+    const token = this.authService.obtenerToken();
+
+    return this.http.get<{
+      mensaje: string;
+      publicaciones: Publicacion[];
+    }>(
+      `${this.apiUrl}/mis-ultimas`,
+      {
+        headers: {
+          Authorization: `Bearer ${token ?? ''}`
+        }
+      }
+    );
+  }
 
 
 }

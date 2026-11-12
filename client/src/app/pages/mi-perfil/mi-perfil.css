@@ -169,6 +169,77 @@
   line-height: 1.6;
 }
 
+
+/* Últimas publicaciones del usuario */
+
+.perfil-publicacion {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  padding: 20px;
+  margin-top: 16px;
+
+  box-shadow: 0 4px 14px rgba(20, 40, 70, 0.05);
+}
+
+.perfil-publicacion-encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+
+.perfil-publicacion-encabezado h3 {
+  color: #17243d;
+  font-size: 18px;
+  margin: 0;
+}
+
+.perfil-publicacion-encabezado span {
+  color: #738198;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.perfil-publicacion p {
+  color: #334155;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.perfil-publicacion-imagen {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+
+  object-fit: contain;
+  border-radius: 10px;
+  background: #f1f5f9;
+
+  margin-top: 15px;
+}
+
+.perfil-publicacion-acciones {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+
+  color: #e11d48;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .perfil-publicacion-encabezado {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+
 @media (max-width: 600px) {
   .perfil-contenido {
     padding: 0 20px 25px;

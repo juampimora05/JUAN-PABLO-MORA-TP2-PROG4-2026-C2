@@ -277,7 +277,33 @@ export class PublicacionesService {
     };
   }
 
+  async listarMisUltimas(usuarioId: string) {
 
+    // 1. Validar el identificador del usuario.
+    if (!Types.ObjectId.isValid(usuarioId)) {
+      throw new BadRequestException(
+        'Identificador de usuario no válido'
+      );
+    }
 
+    // 2. Buscar sus últimas tres publicaciones activas.
+    const publicaciones = await this.publicacionModel
+      .find({
+        autor: new Types.ObjectId(usuarioId),
+        activa: true
+      })
+      .sort({
+        createdAt: -1,
+        _id: -1
+      })
+      .limit(3)
+      .populate(
+        'autor',
+        'nombre apellido usuario fotoPerfil'
+      )
+      .exec();
+
+    return publicaciones;
+  }
 
 }
