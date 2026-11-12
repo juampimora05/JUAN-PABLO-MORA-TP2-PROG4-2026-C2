@@ -63,5 +63,25 @@ export class AutenticacionController {
   }
 
 
+  @Get('mi-perfil')
+  @UseGuards(JwtAuthGuard)
+  async obtenerMiPerfil(
+    @Req() request: RequestAutenticado
+  ) {
+
+    const usuarioId = request.usuarioActual!.id;
+
+    const usuario = await this.autenticacionService.obtenerMiPerfil(
+      usuarioId
+    );
+
+    return {
+      mensaje: 'Perfil obtenido correctamente',
+      usuario
+    };
+  }
+
+
+
 
 }

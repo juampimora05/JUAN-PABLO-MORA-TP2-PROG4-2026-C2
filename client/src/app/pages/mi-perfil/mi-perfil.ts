@@ -1,43 +1,95 @@
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef,
+  inject
+} from '@angular/core';
 
-import { Component } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Router } from '@angular/router';
+
 import { Navbar } from '../../components/navbar/navbar';
 
-interface Usuario {
-  nombre: string;
-  apellido: string;
-  usuario: string;
-  correo: string;
-  fechaNacimiento: string;
-  descripcion: string;
-  perfil: string;
-  foto: string;
-}
+import {
+  AuthService,
+  UsuarioRegistrado
+} from '../../services/auth';
 
 @Component({
   selector: 'app-mi-perfil',
-  imports: [Navbar],
+  imports: [Navbar, DatePipe],
   templateUrl: './mi-perfil.html',
   styleUrl: './mi-perfil.css'
 })
-export class MiPerfil {
+export class MiPerfil implements OnInit {
 
-  usuario: Usuario = {
-    nombre: 'Juan',
-    apellido: 'Pérez',
-    usuario: 'juanperez10',
-    correo: 'juan@ejemplo.com',
-    fechaNacimiento: '2002-05-15',
-    descripcion:
-      'Apasionado por el fútbol. Me encanta ir a la cancha, jugar con amigos y debatir sobre los mejores jugadores.',
-    perfil: 'usuario',
-    foto: ''
-  };
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
+  usuario: UsuarioRegistrado | null = null;
+
+  cargando = false;
+  error = '';
+
+  ngOnInit(): void {
+    this.cargarPerfil();
+  }
+
+  cargarPerfil(): void {
+
+    this.cargando = true;
+    this.error = '';
+
+    this.authService.obtenerMiPerfil().subscribe({
+
+      next: (respuesta) => {
+
+        this.usuario = respuesta.usuario;
+        this.cargando = false;
+
+        this.cdr.markForCheck();
+      },
+
+      error: (error) => {
+
+        console.error(
+          'Error al obtener el perfil:',
+          error
+        );
+
+        this.cargando = false;
+
+        if (error.status === 401) {
+
+          this.authService.cerrarSesion();
+          this.router.navigate(['/login']);
+          return;
+        }
+
+        this.error = 'No se pudo cargar tu perfil.';
+
+        this.cdr.markForCheck();
+      }
+
+    });
+  }
 
   get nombreCompleto(): string {
+
+    if (!this.usuario) {
+      return '';
+    }
+
     return `${this.usuario.nombre} ${this.usuario.apellido}`;
   }
 
   get iniciales(): string {
+
+    if (!this.usuario) {
+      return '';
+    }
+
     return (
       this.usuario.nombre.charAt(0) +
       this.usuario.apellido.charAt(0)

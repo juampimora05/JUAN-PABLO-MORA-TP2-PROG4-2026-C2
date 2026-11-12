@@ -130,6 +130,21 @@ export class AuthService {
   }
 
 
+  obtenerMiPerfil() {
 
+    const token = this.obtenerToken();
+
+    return this.http.get<{
+      mensaje: string;
+      usuario: UsuarioRegistrado;
+    }>(
+      `${this.apiUrl}/mi-perfil`,
+      {
+        headers: {
+          Authorization: `Bearer ${token ?? ''}`
+        }
+      }
+    );
+  }
 
 }

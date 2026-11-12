@@ -2,7 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   Injectable, ForbiddenException,
-  UnauthorizedException
+  UnauthorizedException,
+  NotFoundException
 } from '@nestjs/common';
 
 import { hash, compare } from 'bcryptjs';
@@ -197,5 +198,34 @@ export class AutenticacionService {
     };
 
   }
+
+
+  async obtenerMiPerfil(usuarioId: string) {
+
+    // Buscar al usuario autenticado en MongoDB.
+    const usuario = await this.usuariosService.buscarPorId(
+      usuarioId
+    );
+
+    if (!usuario || !usuario.activo) {
+      throw new NotFoundException(
+        'No se encontró el usuario'
+      );
+    }
+
+    // Devolver solamente los datos públicos del perfil.
+    return {
+      id: usuario.id,
+      nombre: usuario.nombre,
+      apellido: usuario.apellido,
+      correo: usuario.correo,
+      usuario: usuario.usuario,
+      fechaNacimiento: usuario.fechaNacimiento,
+      descripcion: usuario.descripcion,
+      fotoPerfil: usuario.fotoPerfil,
+      perfil: usuario.perfil
+    };
+  }
+
 
 }
