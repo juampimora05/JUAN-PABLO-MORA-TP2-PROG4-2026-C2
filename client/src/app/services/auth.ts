@@ -27,6 +27,7 @@ export interface DatosLogin {
 
 export interface RespuestaLogin {
   mensaje: string;
+  access_token: string;
   usuario: UsuarioRegistrado;
 }
 
@@ -54,6 +55,52 @@ export class AuthService {
       datos
     );
   }
+
+
+  guardarSesion(token: string): void {
+    sessionStorage.setItem('picala_token', token);
+  }
+
+  obtenerToken(): string | null {
+    return sessionStorage.getItem('picala_token');
+  }
+
+  estaAutenticado(): boolean {
+    const token = this.obtenerToken();
+
+    if (!token) {
+      return false;
+    }
+
+    try {
+      // Obtener la información del JWT.
+      const payload = JSON.parse(
+        atob(token.split('.')[1])
+      );
+
+      // Comprobar la fecha de vencimiento.
+      const ahora = Math.floor(Date.now() / 1000);
+
+      if (
+        typeof payload.exp !== 'number' ||
+        payload.exp <= ahora
+      ) {
+        this.cerrarSesion();
+        return false;
+      }
+
+      return true;
+
+    } catch {
+      this.cerrarSesion();
+      return false;
+    }
+  }
+
+  cerrarSesion(): void {
+    sessionStorage.removeItem('picala_token');
+  }
+
 
 
 }

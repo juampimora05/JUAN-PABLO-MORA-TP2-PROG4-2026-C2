@@ -57,16 +57,21 @@ export class Login {
 
     this.authService.iniciarSesion(datos).subscribe({
 
+      
       next: (respuesta) => {
 
         this.cargando = false;
 
-        // El servidor comprobó las credenciales.
-        // La sesión con JWT se implementará después.
-        console.log(respuesta.mensaje);
+        // Guardar el JWT devuelto por NestJS.
+        this.authService.guardarSesion(
+          respuesta.access_token
+        );
 
+        // Ingresar a la página de publicaciones.
         this.router.navigate(['/publicaciones']);
+
       },
+
 
       error: (error: HttpErrorResponse) => {
 
