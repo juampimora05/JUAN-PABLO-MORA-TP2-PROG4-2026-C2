@@ -45,6 +45,12 @@ export class Publicaciones implements OnInit {
   errorPublicacion = '';
   exitoPublicacion = '';
 
+  publicacionAEliminar: string | null = null;
+
+  eliminandoPublicacion = false;
+
+  errorEliminacion = '';
+
 
   ngOnInit(): void {
     this.cargarPublicaciones();
@@ -283,6 +289,87 @@ export class Publicaciones implements OnInit {
     });
   }
 
+  esMiPublicacion(publicacion: Publicacion): boolean {
+
+    const usuarioId = this.authService.obtenerUsuarioId();
+
+    if (!usuarioId || !publicacion.autor) {
+      return false;
+    }
+
+    return publicacion.autor._id === usuarioId;
+  }
+
+
+  solicitarEliminacion(publicacionId: string): void {
+
+    this.publicacionAEliminar = publicacionId;
+    this.errorEliminacion = '';
+  }
+
+  cancelarEliminacion(): void {
+
+    this.publicacionAEliminar = null;
+    this.errorEliminacion = '';
+  }
+
+
+  eliminarPublicacion(publicacionId: string): void {
+
+    if (this.eliminandoPublicacion) {
+      return;
+    }
+
+    this.eliminandoPublicacion = true;
+    this.errorEliminacion = '';
+
+    this.publicacionesService.eliminar(
+      publicacionId
+    ).subscribe({
+
+      next: () => {
+
+        // Quitar la publicación del feed.
+        this.publicaciones = this.publicaciones.filter(
+          publicacion => publicacion._id !== publicacionId
+        );
+
+        this.publicacionAEliminar = null;
+        this.eliminandoPublicacion = false;
+
+        // Consultar nuevamente el feed para mantener
+        // el total y la paginación actualizados.
+        this.cargarPublicaciones();
+
+        this.cdr.markForCheck();
+      },
+
+      error: (error) => {
+
+        console.error(
+          'Error al eliminar publicación:',
+          error
+        );
+
+        this.eliminandoPublicacion = false;
+
+        if (error.status === 401) {
+
+          this.authService.cerrarSesion();
+          this.router.navigate(['/login']);
+          return;
+        }
+
+        this.errorEliminacion =
+          error.status === 403
+            ? 'No tenés permiso para eliminar esta publicación.'
+            : 'No se pudo eliminar la publicación.';
+
+        this.cdr.markForCheck();
+      }
+
+    });
+  }
 
 
 

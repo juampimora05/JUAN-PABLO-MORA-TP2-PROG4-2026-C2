@@ -89,4 +89,20 @@ export class PublicacionesService {
   }
 
 
+  eliminar(publicacionId: string) {
+
+    const token = this.authService.obtenerToken();
+
+    return this.http.delete<{ mensaje: string }>(
+      `${this.apiUrl}/${publicacionId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token ?? ''}`
+        }
+      }
+    );
+  }
+
+
+
 }

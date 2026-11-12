@@ -324,6 +324,82 @@
 }
 
 
+/* Eliminar publicaciones */
+
+.publicacion-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-eliminar {
+  background: transparent;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 9px 14px;
+
+  color: #b42318;
+  font: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.btn-eliminar:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.confirmacion-eliminar {
+  margin-top: 15px;
+  padding: 16px;
+
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff7f7;
+}
+
+.confirmacion-eliminar p {
+  color: #7f1d1d;
+  margin: 0 0 12px;
+}
+
+.confirmacion-acciones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-confirmar-eliminar,
+.btn-cancelar-eliminar {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-confirmar-eliminar {
+  background: #b42318;
+  color: white;
+  border: none;
+}
+
+.btn-cancelar-eliminar {
+  background: white;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-eliminar:disabled,
+.btn-confirmar-eliminar:disabled,
+.btn-cancelar-eliminar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
 @media (max-width: 600px) {
   .crear-publicacion {
     padding: 18px;

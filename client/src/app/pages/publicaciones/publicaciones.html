@@ -214,8 +214,64 @@
 
               </button>
 
+
+              @if (esMiPublicacion(publicacion)) {
+
+                <button
+                  type="button"
+                  class="btn-eliminar"
+                  [disabled]="eliminandoPublicacion"
+                  (click)="solicitarEliminacion(publicacion._id)"
+                >
+                  🗑 Eliminar
+                </button>
+
+              }
+
             </div>
 
+            @if (publicacionAEliminar === publicacion._id) {
+
+              <div class="confirmacion-eliminar">
+
+                <p>
+                  ¿Estás seguro de que querés eliminar
+                  esta publicación?
+                </p>
+
+                <div class="confirmacion-acciones">
+
+                  <button
+                    type="button"
+                    class="btn-confirmar-eliminar"
+                    [disabled]="eliminandoPublicacion"
+                    (click)="eliminarPublicacion(publicacion._id)"
+                  >
+                    {{ eliminandoPublicacion
+                      ? 'Eliminando...'
+                      : 'Sí, eliminar' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-cancelar-eliminar"
+                    [disabled]="eliminandoPublicacion"
+                    (click)="cancelarEliminacion()"
+                  >
+                    Cancelar
+                  </button>
+
+                </div>
+
+                @if (errorEliminacion) {
+                  <p class="mensaje-error">
+                    {{ errorEliminacion }}
+                  </p>
+                }
+
+              </div>
+
+            }
 
           </article>
 
