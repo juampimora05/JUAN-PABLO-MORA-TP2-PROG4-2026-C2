@@ -117,7 +117,36 @@
       <span>Comunidad Picala</span>
     </div>
 
-    
+
+    <div class="filtros-publicaciones">
+
+      <label for="orden-publicaciones">
+        Ordenar por:
+      </label>
+
+      <select
+        id="orden-publicaciones"
+        name="orden"
+        [(ngModel)]="ordenSeleccionado"
+        (change)="cambiarOrden()"
+      >
+
+        <option value="recientes">
+          Más recientes
+        </option>
+
+        <option value="antiguas">
+          Más antiguas
+        </option>
+
+        <option value="mas-gustados">
+          Más me gusta
+        </option>
+
+      </select>
+
+    </div>
+
     <section class="feed">
 
       @if (cargando) {
@@ -290,6 +319,36 @@
 
     </section>
 
+
+    @if (!cargando && !error && totalPaginas > 1) {
+
+      <div class="paginacion">
+
+        <button
+          type="button"
+          class="btn-paginacion"
+          [disabled]="paginaActual === 1"
+          (click)="paginaAnterior()"
+        >
+          ← Anterior
+        </button>
+
+        <span class="paginacion-info">
+          Página {{ paginaActual }} de {{ totalPaginas }}
+        </span>
+
+        <button
+          type="button"
+          class="btn-paginacion"
+          [disabled]="!puedeAvanzar"
+          (click)="paginaSiguiente()"
+        >
+          Siguiente →
+        </button>
+
+      </div>
+
+    }
 
   </div>
 

@@ -52,36 +52,85 @@ export class Publicaciones implements OnInit {
   errorEliminacion = '';
 
 
+  ordenSeleccionado: 'recientes' | 'antiguas' | 'mas-gustados' = 'recientes';
+
+  paginaActual = 1;
+  publicacionesPorPagina = 10;
+  totalPublicaciones = 0;
+
+
   ngOnInit(): void {
     this.cargarPublicaciones();
   }
 
+  
+  
   cargarPublicaciones(): void {
 
     this.cargando = true;
     this.error = '';
 
-    this.publicacionesService.listar().subscribe({
+    // Calcular cuántas publicaciones debemos saltear.
+    const offset =
+      (this.paginaActual - 1) * this.publicacionesPorPagina;
+
+    this.publicacionesService.listar(
+      offset,
+      this.publicacionesPorPagina,
+      this.ordenSeleccionado
+    ).subscribe({
 
       next: (respuesta) => {
+
         this.publicaciones = respuesta.publicaciones;
+        this.totalPublicaciones = respuesta.total;
         this.cargando = false;
 
         this.cdr.markForCheck();
-
       },
 
       error: (error) => {
-        console.error('Error al cargar publicaciones:', error);
+
+        console.error(
+          'Error al cargar publicaciones:',
+          error
+        );
 
         this.error = 'No se pudieron cargar las publicaciones.';
         this.cargando = false;
 
         this.cdr.markForCheck();
-
       }
 
     });
+  }
+
+
+  paginaSiguiente(): void {
+
+    if (this.cargando || !this.puedeAvanzar) {
+      return;
+    }
+
+    this.paginaActual++;
+    this.cargarPublicaciones();
+  }
+
+  paginaAnterior(): void {
+
+    if (this.cargando || this.paginaActual <= 1) {
+      return;
+    }
+
+    this.paginaActual--;
+    this.cargarPublicaciones();
+  }
+
+
+
+  cambiarOrden(): void {
+    this.paginaActual = 1;
+    this.cargarPublicaciones();
   }
 
   seleccionarImagen(evento: Event): void {
@@ -337,6 +386,19 @@ export class Publicaciones implements OnInit {
         this.publicacionAEliminar = null;
         this.eliminandoPublicacion = false;
 
+
+        // Si eliminamos la última publicación visible,
+        // volver a la página anterior.
+        if (
+          this.publicaciones.length === 0 &&
+          this.paginaActual > 1
+        ) {
+          this.paginaActual--;
+        }
+
+        this.cargarPublicaciones();
+
+
         // Consultar nuevamente el feed para mantener
         // el total y la paginación actualizados.
         this.cargarPublicaciones();
@@ -371,7 +433,15 @@ export class Publicaciones implements OnInit {
     });
   }
 
+  get totalPaginas(): number {
+    return Math.ceil(
+      this.totalPublicaciones / this.publicacionesPorPagina
+    );
+  }
 
+  get puedeAvanzar(): boolean {
+    return this.paginaActual < this.totalPaginas;
+  }
 
 
 }
