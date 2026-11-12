@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+import { AuthService } from './auth';
 
 export interface Publicacion {
   _id: string;
@@ -37,6 +38,8 @@ export class PublicacionesService {
 
   private apiUrl = `${environment.apiUrl}/publicaciones`;
 
+  private authService = inject(AuthService);
+
   listar(offset = 0, limit = 10, orden = 'recientes') {
     return this.http.get<RespuestaPublicaciones>(
       this.apiUrl,
@@ -49,4 +52,41 @@ export class PublicacionesService {
       }
     );
   }
+
+
+  crear(datos: FormData) {
+
+    const token = this.authService.obtenerToken();
+
+    return this.http.post<{ mensaje: string; publicacion: Publicacion }>(
+      this.apiUrl,
+      datos,
+      {
+        headers: {
+          Authorization: `Bearer ${token ?? ''}`
+        }
+      }
+    );
+  }
+
+  alternarMeGusta(publicacionId: string) {
+
+    const token = this.authService.obtenerToken();
+
+    return this.http.post<{
+      mensaje: string;
+      meGusta: boolean;
+      cantidadMeGusta: number;
+    }>(
+      `${this.apiUrl}/${publicacionId}/me-gusta`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token ?? ''}`
+        }
+      }
+    );
+  }
+
+
 }

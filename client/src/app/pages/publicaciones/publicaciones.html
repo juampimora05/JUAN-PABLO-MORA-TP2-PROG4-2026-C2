@@ -16,6 +16,102 @@
       </p>
     </section>
 
+
+    <section class="crear-publicacion">
+
+      <h2>Crear publicación ⚽</h2>
+
+      <p class="crear-descripcion">
+        Compartí algo con la comunidad futbolera.
+      </p>
+
+      <form
+        (ngSubmit)="crearPublicacion()"
+        #formPublicacion="ngForm"
+      >
+
+        <div class="campo-publicacion">
+
+          <label for="titulo-publicacion">
+            Título
+          </label>
+
+          <input
+            id="titulo-publicacion"
+            type="text"
+            name="titulo"
+            [(ngModel)]="titulo"
+            maxlength="100"
+            placeholder="¿De qué querés hablar?"
+            required
+          />
+
+        </div>
+
+        <div class="campo-publicacion">
+
+          <label for="mensaje-publicacion">
+            Mensaje
+          </label>
+
+          <textarea
+            id="mensaje-publicacion"
+            name="mensaje"
+            [(ngModel)]="mensaje"
+            maxlength="2000"
+            rows="4"
+            placeholder="Contale a la comunidad..."
+            required
+          ></textarea>
+
+        </div>
+
+        <div class="campo-publicacion">
+
+          <label for="imagen-publicacion">
+            Imagen (opcional)
+          </label>
+
+          <input
+            id="imagen-publicacion"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="seleccionarImagen($event)"
+          />
+
+          @if (imagenSeleccionada) {
+            <small>
+              Archivo: {{ imagenSeleccionada.name }}
+            </small>
+          }
+
+        </div>
+
+        @if (errorPublicacion) {
+          <p class="mensaje-error">
+            {{ errorPublicacion }}
+          </p>
+        }
+
+        @if (exitoPublicacion) {
+          <p class="mensaje-exito">
+            {{ exitoPublicacion }}
+          </p>
+        }
+
+        <button
+          type="submit"
+          class="btn-publicar"
+          [disabled]="publicando || formPublicacion.invalid"
+        >
+          {{ publicando ? 'Publicando...' : 'Publicar ⚽' }}
+        </button>
+
+      </form>
+
+    </section>
+
+
     <div class="feed-header">
       <h2>Últimas publicaciones</h2>
       <span>Comunidad Picala</span>
@@ -96,13 +192,30 @@
 
             </div>
 
+            
             <div class="publicacion-acciones">
 
-              <span>
-                ♡ {{ publicacion.meGusta.length }} Me gusta
-              </span>
+              <button
+                type="button"
+                class="btn-me-gusta"
+                [class.activo]="leGusta(publicacion)"
+                [disabled]="publicacionesActualizando.has(publicacion._id)"
+                (click)="alternarMeGusta(publicacion)"
+              >
+
+                <span class="corazon">
+                  {{ leGusta(publicacion) ? '♥' : '♡' }}
+                </span>
+
+                <span>
+                  {{ publicacion.meGusta.length }}
+                  Me gusta
+                </span>
+
+              </button>
 
             </div>
+
 
           </article>
 

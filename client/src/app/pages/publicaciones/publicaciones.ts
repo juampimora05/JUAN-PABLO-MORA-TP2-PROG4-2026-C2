@@ -1,7 +1,9 @@
-
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 
+import { Router } from '@angular/router';
 import { Navbar } from '../../components/navbar/navbar';
 
 import {
@@ -11,7 +13,7 @@ import {
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [Navbar, DatePipe],
+  imports: [Navbar, DatePipe, FormsModule],
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.css'
 })
@@ -19,12 +21,30 @@ export class Publicaciones implements OnInit {
 
   private cdr = inject(ChangeDetectorRef);
 
+  private router = inject(Router);
+
   private publicacionesService = inject(PublicacionesService);
+
+  publicacionesActualizando = new Set<string>();
 
   publicaciones: Publicacion[] = [];
 
   cargando = false;
   error = '';
+
+
+  private authService = inject(AuthService);
+
+  // Datos del formulario.
+  titulo = '';
+  mensaje = '';
+  imagenSeleccionada: File | null = null;
+
+  // Estados del formulario.
+  publicando = false;
+  errorPublicacion = '';
+  exitoPublicacion = '';
+
 
   ngOnInit(): void {
     this.cargarPublicaciones();
@@ -57,5 +77,214 @@ export class Publicaciones implements OnInit {
 
     });
   }
+
+  seleccionarImagen(evento: Event): void {
+
+    const input = evento.target as HTMLInputElement;
+
+    const archivo = input.files?.[0] ?? null;
+
+    this.errorPublicacion = '';
+
+    if (!archivo) {
+      this.imagenSeleccionada = null;
+      return;
+    }
+
+    const tiposPermitidos = [
+      'image/jpeg',
+      'image/png',
+      'image/webp'
+    ];
+
+    if (!tiposPermitidos.includes(archivo.type)) {
+      this.errorPublicacion =
+        'La imagen debe ser JPG, PNG o WebP';
+
+      input.value = '';
+      this.imagenSeleccionada = null;
+      return;
+    }
+
+    if (archivo.size > 2 * 1024 * 1024) {
+      this.errorPublicacion =
+        'La imagen no puede superar los 2 MB';
+
+      input.value = '';
+      this.imagenSeleccionada = null;
+      return;
+    }
+
+    this.imagenSeleccionada = archivo;
+  }
+
+
+  crearPublicacion(): void {
+
+    if (this.publicando) {
+      return;
+    }
+
+    this.errorPublicacion = '';
+    this.exitoPublicacion = '';
+
+    if (!this.titulo.trim() || !this.mensaje.trim()) {
+      this.errorPublicacion =
+        'Debés completar el título y el mensaje';
+      return;
+    }
+
+    if (
+      this.titulo.trim().length > 100 ||
+      this.mensaje.trim().length > 2000
+    ) {
+      this.errorPublicacion =
+        'El título o el mensaje superan el límite permitido';
+      return;
+    }
+
+    const datos = new FormData();
+
+    datos.append('titulo', this.titulo.trim());
+    datos.append('mensaje', this.mensaje.trim());
+
+    if (this.imagenSeleccionada) {
+      datos.append('imagen', this.imagenSeleccionada);
+    }
+
+    this.publicando = true;
+
+    this.publicacionesService.crear(datos).subscribe({
+
+      next: () => {
+
+        this.publicando = false;
+
+        this.titulo = '';
+        this.mensaje = '';
+        this.imagenSeleccionada = null;
+
+        // Limpiar el input de archivo.
+        const inputImagen = document.getElementById(
+          'imagen-publicacion'
+        ) as HTMLInputElement | null;
+
+        if (inputImagen) {
+          inputImagen.value = '';
+        }
+
+        this.exitoPublicacion =
+          '¡Publicación creada correctamente!';
+
+        // Actualizar el feed.
+        this.cargarPublicaciones();
+
+        this.cdr.markForCheck();
+      },
+
+      error: (error) => {
+
+        console.error(
+          'Error al crear publicación:',
+          error
+        );
+
+        this.publicando = false;
+
+        this.errorPublicacion =
+          error.status === 401
+            ? 'Tu sesión venció. Volvé a iniciar sesión.'
+            : 'No se pudo crear la publicación.';
+
+        this.cdr.markForCheck();
+      }
+
+    });
+  }
+
+
+  leGusta(publicacion: Publicacion): boolean {
+
+    const usuarioId = this.authService.obtenerUsuarioId();
+
+    if (!usuarioId) {
+      return false;
+    }
+
+    return publicacion.meGusta.includes(usuarioId);
+  }
+
+
+  alternarMeGusta(publicacion: Publicacion): void {
+
+    // Evitar múltiples peticiones simultáneas.
+    if (this.publicacionesActualizando.has(publicacion._id)) {
+      return;
+    }
+
+    const usuarioId = this.authService.obtenerUsuarioId();
+
+    if (!usuarioId) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    this.publicacionesActualizando.add(publicacion._id);
+
+    this.publicacionesService.alternarMeGusta(
+      publicacion._id
+    ).subscribe({
+
+      next: (respuesta) => {
+
+        if (respuesta.meGusta) {
+
+          // Agregar nuestro ID si todavía no está.
+          if (!publicacion.meGusta.includes(usuarioId)) {
+            publicacion.meGusta = [
+              ...publicacion.meGusta,
+              usuarioId
+            ];
+          }
+
+        } else {
+
+          // Quitar nuestro ID.
+          publicacion.meGusta = publicacion.meGusta.filter(
+            id => id !== usuarioId
+          );
+        }
+
+        this.publicacionesActualizando.delete(
+          publicacion._id
+        );
+
+        this.cdr.markForCheck();
+      },
+
+      error: (error) => {
+
+        console.error(
+          'Error al actualizar Me gusta:',
+          error
+        );
+
+        this.publicacionesActualizando.delete(
+          publicacion._id
+        );
+
+        if (error.status === 401) {
+          this.authService.cerrarSesion();
+          this.router.navigate(['/login']);
+        }
+
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+
+
+
 
 }

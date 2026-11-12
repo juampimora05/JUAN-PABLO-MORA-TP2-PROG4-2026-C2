@@ -102,5 +102,34 @@ export class AuthService {
   }
 
 
+  obtenerUsuarioId(): string | null {
+
+    if (!this.estaAutenticado()) {
+      return null;
+    }
+
+    try {
+
+      const token = this.obtenerToken();
+
+      if (!token) {
+        return null;
+      }
+
+      const payload = JSON.parse(
+        atob(token.split('.')[1])
+      );
+
+      return typeof payload.sub === 'string'
+        ? payload.sub
+        : null;
+
+    } catch {
+      return null;
+    }
+  }
+
+
+
 
 }

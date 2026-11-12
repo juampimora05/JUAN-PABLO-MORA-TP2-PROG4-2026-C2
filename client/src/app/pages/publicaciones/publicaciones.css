@@ -191,3 +191,145 @@
   background: #f2f5f9;
 }
 
+
+/* Formulario para crear publicaciones */
+
+.crear-publicacion {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 18px rgba(20, 40, 70, 0.05);
+}
+
+.crear-publicacion h2 {
+  color: #17243d;
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+
+.crear-descripcion {
+  color: #738198;
+  margin-bottom: 22px;
+}
+
+.campo-publicacion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.campo-publicacion label {
+  color: #17243d;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.campo-publicacion input[type="text"],
+.campo-publicacion textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: #fff;
+  color: #17243d;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.campo-publicacion textarea {
+  resize: vertical;
+}
+
+.campo-publicacion input:focus,
+.campo-publicacion textarea:focus {
+  outline: 2px solid #087640;
+  outline-offset: 1px;
+}
+
+.campo-publicacion small {
+  color: #738198;
+}
+
+.btn-publicar {
+  background: #087640;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-publicar:hover:not(:disabled) {
+  background: #065c32;
+}
+
+.btn-publicar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mensaje-error {
+  color: #b42318;
+  margin-bottom: 15px;
+}
+
+.mensaje-exito {
+  color: #087640;
+  margin-bottom: 15px;
+}
+
+
+/* Botón Me gusta */
+
+.btn-me-gusta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 12px;
+
+  color: #64748b;
+  font: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-me-gusta:hover:not(:disabled) {
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+.btn-me-gusta.activo {
+  color: #e11d48;
+}
+
+.btn-me-gusta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-me-gusta .corazon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+
+@media (max-width: 600px) {
+  .crear-publicacion {
+    padding: 18px;
+  }
+
+  .btn-publicar {
+    width: 100%;
+  }
+}
