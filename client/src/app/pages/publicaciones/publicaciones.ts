@@ -1,5 +1,5 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 
 import { Navbar } from '../../components/navbar/navbar';
@@ -16,6 +16,8 @@ import {
   styleUrl: './publicaciones.css'
 })
 export class Publicaciones implements OnInit {
+
+  private cdr = inject(ChangeDetectorRef);
 
   private publicacionesService = inject(PublicacionesService);
 
@@ -38,6 +40,9 @@ export class Publicaciones implements OnInit {
       next: (respuesta) => {
         this.publicaciones = respuesta.publicaciones;
         this.cargando = false;
+
+        this.cdr.markForCheck();
+
       },
 
       error: (error) => {
@@ -45,6 +50,9 @@ export class Publicaciones implements OnInit {
 
         this.error = 'No se pudieron cargar las publicaciones.';
         this.cargando = false;
+
+        this.cdr.markForCheck();
+
       }
 
     });
