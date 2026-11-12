@@ -57,6 +57,33 @@ nav a.activo {
   border-bottom-color: #19b86c;
 }
 
+
+/* Botón para cerrar sesión */
+
+.btn-cerrar-sesion {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 8px 14px;
+
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-cerrar-sesion:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.btn-cerrar-sesion:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+
 @media (max-width: 600px) {
   .navbar-contenido {
     flex-direction: column;
@@ -76,3 +103,5 @@ nav a.activo {
     font-size: 13px;
   }
 }
+
+
