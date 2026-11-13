@@ -181,6 +181,62 @@
 
               </div>
 
+
+              <div class="perfil-comentarios">
+
+                <h4>Comentarios</h4>
+
+                @if (comentariosCargando.has(publicacion._id)) {
+
+                  <p>Cargando comentarios...</p>
+
+                } @else if (erroresComentarios[publicacion._id]) {
+
+                  <p class="mensaje-error">
+                    {{ erroresComentarios[publicacion._id] }}
+                  </p>
+
+                  <button
+                    type="button"
+                    (click)="cargarComentariosPerfil(publicacion._id)"
+                  >
+                    Reintentar
+                  </button>
+
+                } @else {
+
+                  @for (
+                    comentario of comentariosPorPublicacion[publicacion._id] ?? [];
+                    track comentario._id
+                  ) {
+
+                    <div class="perfil-comentario">
+
+                      <strong>
+                        {{ comentario.autor?.nombre || 'Usuario' }}
+                        {{ comentario.autor?.apellido || '' }}
+                      </strong>
+
+                      <span>
+                        {{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                      </span>
+
+                      <p>{{ comentario.contenido }}</p>
+
+                    </div>
+
+                  } @empty {
+
+                    <p class="sin-comentarios">
+                      Esta publicación todavía no tiene comentarios.
+                    </p>
+
+                  }
+
+                }
+
+              </div>
+              
             </article>
 
           } @empty {

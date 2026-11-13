@@ -8,7 +8,8 @@ import { Navbar } from '../../components/navbar/navbar';
 
 import {
   PublicacionesService,
-  Publicacion
+  Publicacion,
+  Comentario
 } from '../../services/publicacion';
 
 @Component({
@@ -57,6 +58,17 @@ export class Publicaciones implements OnInit {
   paginaActual = 1;
   publicacionesPorPagina = 10;
   totalPublicaciones = 0;
+
+
+  comentariosPorPublicacion: Record<string, Comentario[]> = {};
+
+  comentariosAbiertos = new Set<string>();
+  comentariosCargando = new Set<string>();
+  comentariosEnviando = new Set<string>();
+
+  textosComentarios: Record<string, string> = {};
+  erroresComentarios: Record<string, string> = {};
+
 
 
   ngOnInit(): void {
@@ -443,5 +455,110 @@ export class Publicaciones implements OnInit {
     return this.paginaActual < this.totalPaginas;
   }
 
+
+  alternarComentarios(publicacionId: string): void {
+
+    if (this.comentariosAbiertos.has(publicacionId)) {
+      this.comentariosAbiertos.delete(publicacionId);
+      return;
+    }
+
+    this.comentariosAbiertos.add(publicacionId);
+
+    // Si ya están cargados, no volver a consultarlos.
+    if (this.comentariosPorPublicacion[publicacionId]) {
+      return;
+    }
+
+    this.cargarComentarios(publicacionId);
+  }
+
+  cargarComentarios(publicacionId: string): void {
+
+    this.comentariosCargando.add(publicacionId);
+    this.erroresComentarios[publicacionId] = '';
+
+    this.publicacionesService
+      .listarComentarios(publicacionId)
+      .subscribe({
+
+        next: (respuesta) => {
+
+          this.comentariosPorPublicacion[publicacionId] =
+            respuesta.comentarios;
+
+          this.comentariosCargando.delete(publicacionId);
+          this.cdr.markForCheck();
+        },
+
+        error: (error) => {
+
+          console.error('Error al cargar comentarios:', error);
+
+          this.erroresComentarios[publicacionId] =
+            'No se pudieron cargar los comentarios.';
+
+          this.comentariosCargando.delete(publicacionId);
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+
+  enviarComentario(publicacionId: string): void {
+
+    if (this.comentariosEnviando.has(publicacionId)) {
+      return;
+    }
+
+    const contenido =
+      (this.textosComentarios[publicacionId] ?? '').trim();
+
+    if (!contenido || contenido.length > 1000) {
+      this.erroresComentarios[publicacionId] =
+        'El comentario debe tener entre 1 y 1000 caracteres.';
+      return;
+    }
+
+    this.comentariosEnviando.add(publicacionId);
+    this.erroresComentarios[publicacionId] = '';
+
+    this.publicacionesService
+      .crearComentario(publicacionId, contenido)
+      .subscribe({
+
+        next: (respuesta) => {
+
+          const comentarios =
+            this.comentariosPorPublicacion[publicacionId] ?? [];
+
+          this.comentariosPorPublicacion[publicacionId] = [
+            ...comentarios,
+            respuesta.comentario
+          ];
+
+          this.textosComentarios[publicacionId] = '';
+          this.comentariosEnviando.delete(publicacionId);
+
+          this.cdr.markForCheck();
+        },
+
+        error: (error) => {
+
+          this.comentariosEnviando.delete(publicacionId);
+
+          if (error.status === 401) {
+            this.authService.cerrarSesion();
+            this.router.navigate(['/login']);
+            return;
+          }
+
+          this.erroresComentarios[publicacionId] =
+            'No se pudo publicar el comentario.';
+
+          this.cdr.markForCheck();
+        }
+      });
+  }
 
 }

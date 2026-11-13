@@ -232,6 +232,53 @@
   font-weight: 600;
 }
 
+
+/* Comentarios de las últimas publicaciones */
+
+.perfil-comentarios {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.perfil-comentarios h4 {
+  color: #17243d;
+  margin: 0 0 14px;
+}
+
+.perfil-comentario {
+  background: #f5f8fb;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.perfil-comentario strong {
+  display: block;
+  color: #17243d;
+}
+
+.perfil-comentario span {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.perfil-comentario p {
+  margin: 8px 0 0;
+  color: #334155;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sin-comentarios {
+  color: #64748b;
+  font-size: 14px;
+}
+
+
 @media (max-width: 600px) {
   .perfil-publicacion-encabezado {
     flex-direction: column;

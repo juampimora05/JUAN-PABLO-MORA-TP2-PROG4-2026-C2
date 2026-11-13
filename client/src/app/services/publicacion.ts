@@ -29,6 +29,22 @@ export interface RespuestaPublicaciones {
   orden: string;
 }
 
+export interface Comentario {
+  _id: string;
+  contenido: string;
+  autor: {
+    _id: string;
+    nombre: string;
+    apellido: string;
+    usuario: string;
+    fotoPerfil: string;
+  } | null;
+  publicacion: string;
+  activo: boolean;
+  createdAt: string;
+}
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -120,5 +136,38 @@ export class PublicacionesService {
     );
   }
 
+
+  // Obtener comentarios de una publicación.
+  listarComentarios(publicacionId: string) {
+
+    return this.http.get<{
+      mensaje: string;
+      comentarios: Comentario[];
+    }>(
+      `${this.apiUrl}/${publicacionId}/comentarios`
+    );
+  }
+
+  // Crear un comentario con el usuario autenticado.
+  crearComentario(
+    publicacionId: string,
+    contenido: string
+  ) {
+
+    const token = this.authService.obtenerToken();
+
+    return this.http.post<{
+      mensaje: string;
+      comentario: Comentario;
+    }>(
+      `${this.apiUrl}/${publicacionId}/comentarios`,
+      { contenido },
+      {
+        headers: {
+          Authorization: `Bearer ${token ?? ''}`
+        }
+      }
+    );
+  }
 
 }

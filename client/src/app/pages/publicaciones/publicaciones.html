@@ -257,7 +257,108 @@
 
               }
 
+
+              <button
+                type="button"
+                class="btn-comentarios"
+                (click)="alternarComentarios(publicacion._id)"
+              >
+                💬
+                {{ comentariosAbiertos.has(publicacion._id)
+                    ? 'Ocultar comentarios'
+                    : 'Ver comentarios' }}
+              </button>
+
+
             </div>
+
+
+            @if (comentariosAbiertos.has(publicacion._id)) {
+
+              <section class="seccion-comentarios">
+
+                <h4>Comentarios</h4>
+
+                @if (comentariosCargando.has(publicacion._id)) {
+
+                  <p>Cargando comentarios...</p>
+
+                } @else {
+
+                  @for (
+                    comentario of comentariosPorPublicacion[publicacion._id] ?? [];
+                    track comentario._id
+                  ) {
+
+                    <div class="comentario">
+
+                      <strong>
+                        {{ comentario.autor?.nombre || 'Usuario' }}
+                        {{ comentario.autor?.apellido || '' }}
+                      </strong>
+
+                      <span class="comentario-fecha">
+                        {{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                      </span>
+
+                      <p>{{ comentario.contenido }}</p>
+
+                    </div>
+
+                  } @empty {
+
+                    @if (!erroresComentarios[publicacion._id]) {
+                      <p>Todavía no hay comentarios.</p>
+                    }
+
+                  }
+
+                }
+
+                @if (erroresComentarios[publicacion._id]) {
+                  <p class="mensaje-error">
+                    {{ erroresComentarios[publicacion._id] }}
+                  </p>
+
+                  @if (!comentariosPorPublicacion[publicacion._id]) {
+                    <button
+                      type="button"
+                      (click)="cargarComentarios(publicacion._id)"
+                    >
+                      Reintentar
+                    </button>
+                  }
+                }
+
+                <form
+                  (ngSubmit)="enviarComentario(publicacion._id)"
+                  class="form-comentario"
+                >
+
+                  <textarea
+                    [name]="'comentario-' + publicacion._id"
+                    [(ngModel)]="textosComentarios[publicacion._id]"
+                    maxlength="1000"
+                    rows="3"
+                    placeholder="Escribí tu comentario..."
+                    required
+                  ></textarea>
+
+                  <button
+                    type="submit"
+                    [disabled]="comentariosEnviando.has(publicacion._id)"
+                  >
+                    {{ comentariosEnviando.has(publicacion._id)
+                        ? 'Enviando...'
+                        : 'Comentar' }}
+                  </button>
+
+                </form>
+
+              </section>
+
+            }
+
 
             @if (publicacionAEliminar === publicacion._id) {
 

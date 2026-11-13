@@ -18,7 +18,8 @@ import {
 
 import {
   PublicacionesService,
-  Publicacion
+  Publicacion,
+  Comentario
 } from '../../services/publicacion';
 
 
@@ -45,6 +46,11 @@ export class MiPerfil implements OnInit {
 
   cargando = false;
   error = '';
+
+  comentariosPorPublicacion: Record<string, Comentario[]> = {};
+  erroresComentarios: Record<string, string> = {};
+  comentariosCargando = new Set<string>();
+
 
   ngOnInit(): void {
     this.cargarPerfil();
@@ -125,6 +131,11 @@ export class MiPerfil implements OnInit {
 
         this.cargandoPublicaciones = false;
 
+        // Consultar los comentarios de las tres publicaciones.
+        for (const publicacion of this.misPublicaciones) {
+          this.cargarComentariosPerfil(publicacion._id);
+        }
+
         this.cdr.markForCheck();
       },
 
@@ -151,6 +162,40 @@ export class MiPerfil implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  cargarComentariosPerfil(publicacionId: string): void {
+
+    this.comentariosCargando.add(publicacionId);
+    this.erroresComentarios[publicacionId] = '';
+
+    this.publicacionesService
+      .listarComentarios(publicacionId)
+      .subscribe({
+
+        next: (respuesta) => {
+
+          this.comentariosPorPublicacion[publicacionId] =
+            respuesta.comentarios;
+
+          this.comentariosCargando.delete(publicacionId);
+          this.cdr.markForCheck();
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Error al cargar comentarios del perfil:',
+            error
+          );
+
+          this.erroresComentarios[publicacionId] =
+            'No se pudieron cargar los comentarios.';
+
+          this.comentariosCargando.delete(publicacionId);
+          this.cdr.markForCheck();
+        }
+      });
   }
 
 

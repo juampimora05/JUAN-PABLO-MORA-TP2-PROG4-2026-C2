@@ -478,6 +478,97 @@
   white-space: nowrap;
 }
 
+
+/* Comentarios del feed */
+
+.btn-comentarios {
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #334155;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-comentarios:hover {
+  background: #f1f5f9;
+}
+
+.seccion-comentarios {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.seccion-comentarios h4 {
+  color: #17243d;
+  margin: 0 0 15px;
+}
+
+.comentario {
+  padding: 12px;
+  background: #f5f8fb;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.comentario strong {
+  color: #17243d;
+}
+
+.comentario-fecha {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.comentario p {
+  color: #334155;
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.form-comentario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.form-comentario textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #17243d;
+  font: inherit;
+  resize: vertical;
+}
+
+.form-comentario button {
+  align-self: flex-end;
+  background: #087640;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-comentario button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
 @media (max-width: 600px) {
   .paginacion {
     gap: 10px;
