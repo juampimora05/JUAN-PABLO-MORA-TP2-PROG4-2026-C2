@@ -137,22 +137,38 @@ export class PublicacionesController {
       ...resultado
     };
   }
-
-
+  
   @Post(':id/me-gusta')
   @UseGuards(JwtAuthGuard)
-  async alternarMeGusta(
+  async darMeGusta(
     @Param('id') publicacionId: string,
     @Req() request: RequestAutenticado
   ) {
 
     const usuarioId = request.usuarioActual!.id;
 
-    return await this.publicacionesService.alternarMeGusta(
+    return this.publicacionesService.darMeGusta(
       publicacionId,
       usuarioId
     );
   }
+
+
+  @Delete(':id/me-gusta')
+  @UseGuards(JwtAuthGuard)
+  async quitarMeGusta(
+    @Param('id') publicacionId: string,
+    @Req() request: RequestAutenticado
+  ) {
+
+    const usuarioId = request.usuarioActual!.id;
+
+    return this.publicacionesService.quitarMeGusta(
+      publicacionId,
+      usuarioId
+    );
+  }
+
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard)

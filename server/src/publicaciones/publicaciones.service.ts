@@ -2,7 +2,8 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
-  ForbiddenException
+  ForbiddenException,
+  ConflictException
 } from '@nestjs/common';
 
 import { InjectModel } from '@nestjs/mongoose';
@@ -141,26 +142,22 @@ export class PublicacionesService {
     };
   }
 
-
-  async alternarMeGusta(
+  async darMeGusta(
     publicacionId: string,
     usuarioId: string
   ) {
 
-    // 1. Validar los identificadores.
     if (
       !Types.ObjectId.isValid(publicacionId) ||
       !Types.ObjectId.isValid(usuarioId)
     ) {
-      throw new BadRequestException(
-        'Identificador no válido'
-      );
+      throw new BadRequestException('Identificador no válido');
     }
 
     const idUsuario = new Types.ObjectId(usuarioId);
 
-    // 2. Comprobar que la publicación exista y esté activa.
-    const publicacion = await this.publicacionModel.findOne({
+    // Verificar que la publicación esté disponible.
+    const publicacion = await this.publicacionModel.exists({
       _id: publicacionId,
       activa: true
     });
@@ -171,7 +168,7 @@ export class PublicacionesService {
       );
     }
 
-    // 3. Intentar agregar el me gusta solamente si no existe.
+    // Agregar solamente si todavía no dio Me gusta.
     const actualizada = await this.publicacionModel.findOneAndUpdate(
       {
         _id: publicacionId,
@@ -184,16 +181,47 @@ export class PublicacionesService {
       { new: true }
     );
 
-    if (actualizada) {
-      return {
-        mensaje: 'Me gusta agregado correctamente',
-        meGusta: true,
-        cantidadMeGusta: actualizada.meGusta.length
-      };
+    if (!actualizada) {
+      throw new ConflictException(
+        'Ya le diste Me gusta a esta publicación'
+      );
     }
 
-    // 4. Si ya tenía me gusta, quitarlo.
-    const sinMeGusta = await this.publicacionModel.findOneAndUpdate(
+    return {
+      mensaje: 'Me gusta agregado correctamente',
+      meGusta: true,
+      cantidadMeGusta: actualizada.meGusta.length
+    };
+  }
+
+
+  async quitarMeGusta(
+    publicacionId: string,
+    usuarioId: string
+  ) {
+
+    if (
+      !Types.ObjectId.isValid(publicacionId) ||
+      !Types.ObjectId.isValid(usuarioId)
+    ) {
+      throw new BadRequestException('Identificador no válido');
+    }
+
+    const idUsuario = new Types.ObjectId(usuarioId);
+
+    const publicacion = await this.publicacionModel.exists({
+      _id: publicacionId,
+      activa: true
+    });
+
+    if (!publicacion) {
+      throw new NotFoundException(
+        'No se encontró la publicación'
+      );
+    }
+
+    // Eliminar solamente si el usuario ya dio Me gusta.
+    const actualizada = await this.publicacionModel.findOneAndUpdate(
       {
         _id: publicacionId,
         activa: true,
@@ -205,18 +233,19 @@ export class PublicacionesService {
       { new: true }
     );
 
-    if (!sinMeGusta) {
-      throw new NotFoundException(
-        'No se pudo actualizar la publicación'
+    if (!actualizada) {
+      throw new ConflictException(
+        'Todavía no le diste Me gusta a esta publicación'
       );
     }
 
     return {
       mensaje: 'Me gusta eliminado correctamente',
       meGusta: false,
-      cantidadMeGusta: sinMeGusta.meGusta.length
+      cantidadMeGusta: actualizada.meGusta.length
     };
   }
+
 
 
   async eliminar(

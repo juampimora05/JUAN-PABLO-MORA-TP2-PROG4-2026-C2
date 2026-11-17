@@ -315,7 +315,8 @@ export class Publicaciones implements OnInit {
     this.publicacionesActualizando.add(publicacion._id);
 
     this.publicacionesService.alternarMeGusta(
-      publicacion._id
+      publicacion._id,
+      this.leGusta(publicacion)
     ).subscribe({
 
       next: (respuesta) => {

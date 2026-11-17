@@ -85,24 +85,43 @@ export class PublicacionesService {
     );
   }
 
-  alternarMeGusta(publicacionId: string) {
+  alternarMeGusta(
+    publicacionId: string,
+    yaLeGusta: boolean
+  ) {
 
     const token = this.authService.obtenerToken();
 
-    return this.http.post<{
+    const url = `${this.apiUrl}/${publicacionId}/me-gusta`;
+
+    const opciones = {
+      headers: {
+        Authorization: `Bearer ${token ?? ''}`
+      }
+    };
+
+    type RespuestaMeGusta = {
       mensaje: string;
       meGusta: boolean;
       cantidadMeGusta: number;
-    }>(
-      `${this.apiUrl}/${publicacionId}/me-gusta`,
+    };
+
+    // Si ya le gusta, solicitar la eliminación.
+    if (yaLeGusta) {
+      return this.http.delete<RespuestaMeGusta>(
+        url,
+        opciones
+      );
+    }
+
+    // Si todavía no le gusta, agregar la reacción.
+    return this.http.post<RespuestaMeGusta>(
+      url,
       {},
-      {
-        headers: {
-          Authorization: `Bearer ${token ?? ''}`
-        }
-      }
+      opciones
     );
   }
+
 
   eliminar(publicacionId: string) {
 
