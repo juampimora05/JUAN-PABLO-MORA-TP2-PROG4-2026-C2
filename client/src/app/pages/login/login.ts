@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 
 import {
   FormBuilder,
@@ -22,6 +22,7 @@ export class Login {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   formulario = this.fb.group({
     usuario: ['', Validators.required],
@@ -61,6 +62,7 @@ export class Login {
       next: (respuesta) => {
 
         this.cargando = false;
+        this.cdr.markForCheck();
 
         // Guardar el JWT devuelto por NestJS.
         this.authService.guardarSesion(
@@ -103,6 +105,9 @@ export class Login {
             'Ocurrió un error. Intentá nuevamente.';
 
         }
+
+        // Notificar a Angular para restaurar el botón y mostrar el error.
+        this.cdr.markForCheck();
       }
 
     });

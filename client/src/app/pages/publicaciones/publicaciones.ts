@@ -36,6 +36,18 @@ export class Publicaciones implements OnInit {
 
   private authService = inject(AuthService);
 
+  // El formulario empieza oculto y puede abrirse o cerrarse sin perder el borrador.
+  formularioPublicacionAbierto = false;
+
+  alternarFormularioPublicacion(): void {
+    if (this.publicando) {
+      return;
+    }
+
+    this.formularioPublicacionAbierto = !this.formularioPublicacionAbierto;
+    this.exitoPublicacion = '';
+  }
+
   // Datos del formulario.
   titulo = '';
   mensaje = '';
@@ -242,6 +254,9 @@ export class Publicaciones implements OnInit {
 
         this.exitoPublicacion =
           '¡Publicación creada correctamente!';
+
+        // Cerrar el formulario tras una publicación exitosa.
+        this.formularioPublicacionAbierto = false;
 
         // Actualizar el feed.
         this.cargarPublicaciones();

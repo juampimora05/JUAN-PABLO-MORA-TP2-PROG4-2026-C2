@@ -6,20 +6,50 @@
   <div class="contenedor">
 
     <section class="bienvenida">
-      <span class="etiqueta">LA COMUNIDAD FUTBOLERA</span>
+      <span class="etiqueta"><span class="indicador-directo" aria-hidden="true"></span> PICALA / LA TRIBUNA DIGITAL</span>
 
-      <h1>La pasión se comparte ⚽</h1>
+      <h1>Donde el fútbol se vive <em>en comunidad.</em></h1>
 
       <p>
-        Bienvenido a Picala, el lugar donde se habla
-        de fútbol dentro y fuera de la cancha.
+        Un lugar para compartir jugadas, debatir partidos y vivir la emoción de cada fecha. Tu voz también juega.
       </p>
     </section>
 
 
-    <section class="crear-publicacion">
+    <div class="crear-publicacion-control">
+      <div class="crear-publicacion-control-texto">
+        <span class="crear-publicacion-control-etiqueta">TU VOZ EN LA TRIBUNA</span>
+        <h2>¿Tenés algo para compartir?</h2>
+        <p>Sumá tu opinión a la comunidad futbolera.</p>
+      </div>
 
-      <h2>Crear publicación ⚽</h2>
+      <button
+        type="button"
+        class="btn-abrir-publicacion"
+        [class.abierto]="formularioPublicacionAbierto"
+        [attr.aria-expanded]="formularioPublicacionAbierto"
+        aria-controls="formulario-nueva-publicacion"
+        [disabled]="publicando"
+        (click)="alternarFormularioPublicacion()"
+      >
+        @if (formularioPublicacionAbierto) {
+          <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          Cerrar formulario
+        } @else {
+          <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Crear publicación
+        }
+      </button>
+    </div>
+
+    @if (exitoPublicacion && !formularioPublicacionAbierto) {
+      <p class="mensaje-exito mensaje-exito-publicacion" role="status">{{ exitoPublicacion }}</p>
+    }
+
+    @if (formularioPublicacionAbierto) {
+    <section id="formulario-nueva-publicacion" class="crear-publicacion">
+
+      <h2><svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg> Entrá a la conversación</h2>
 
       <p class="crear-descripcion">
         Compartí algo con la comunidad futbolera.
@@ -104,17 +134,19 @@
           class="btn-publicar"
           [disabled]="publicando || formPublicacion.invalid"
         >
-          {{ publicando ? 'Publicando...' : 'Publicar ⚽' }}
+          <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          {{ publicando ? 'Publicando...' : 'Publicar' }}
         </button>
 
       </form>
 
     </section>
+    }
 
 
     <div class="feed-header">
-      <h2>Últimas publicaciones</h2>
-      <span>Comunidad Picala</span>
+      <h2>Desde la tribuna</h2>
+      <span>PUBLICACIONES / FEED</span>
     </div>
 
 
@@ -232,9 +264,7 @@
                 (click)="alternarMeGusta(publicacion)"
               >
 
-                <span class="corazon">
-                  {{ leGusta(publicacion) ? '♥' : '♡' }}
-                </span>
+                <svg class="icono-svg icono-corazon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
 
                 <span>
                   {{ publicacion.meGusta.length }}
@@ -252,7 +282,7 @@
                   [disabled]="eliminandoPublicacion"
                   (click)="solicitarEliminacion(publicacion._id)"
                 >
-                  🗑 Eliminar
+                  <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg> Eliminar
                 </button>
 
               }
@@ -263,7 +293,7 @@
                 class="btn-comentarios"
                 (click)="alternarComentarios(publicacion._id)"
               >
-                💬
+                <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9.1 9.1 0 0 1-4-.9L3 21l1.9-5.5a9.1 9.1 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3a8.5 8.5 0 0 1 8.5 8.5Z"/></svg>
                 {{ comentariosAbiertos.has(publicacion._id)
                     ? 'Ocultar comentarios'
                     : 'Ver comentarios' }}
@@ -348,6 +378,7 @@
                     type="submit"
                     [disabled]="comentariosEnviando.has(publicacion._id)"
                   >
+                    <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                     {{ comentariosEnviando.has(publicacion._id)
                         ? 'Enviando...'
                         : 'Comentar' }}
@@ -431,7 +462,7 @@
           [disabled]="paginaActual === 1"
           (click)="paginaAnterior()"
         >
-          ← Anterior
+          <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Anterior
         </button>
 
         <span class="paginacion-info">
@@ -444,7 +475,7 @@
           [disabled]="!puedeAvanzar"
           (click)="paginaSiguiente()"
         >
-          Siguiente →
+          Siguiente <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
 
       </div>
