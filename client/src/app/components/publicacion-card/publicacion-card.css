@@ -1,0 +1,95 @@
+/* Estilos de tarjeta extraídos del diseño Noche de Estadio.
+   Son locales al componente y no afectan el formulario ni el fondo de la página. */
+:host {
+  display: block;
+  --picala-surface: #122443;
+  --picala-surface-raised: #192e51;
+  --picala-text: #eff6ff;
+  --picala-muted: #a9bad5;
+  --picala-line: rgba(157, 188, 245, .18);
+  --picala-emerald: #19b86c;
+  --picala-cyan: #69cdeb;
+}
+
+.publicacion-card {
+  color: var(--picala-text);
+  background: linear-gradient(140deg, rgba(23, 43, 79, .95), rgba(17, 33, 62, .95));
+  border: 1px solid var(--picala-line);
+  border-radius: 18px;
+  box-shadow: 0 18px 38px rgba(2, 7, 20, .2);
+}
+.form-comentario textarea {
+  display: block; width: 100%; min-width: 0; min-height: 100px;
+  padding: 13px 15px; resize: vertical;
+  border: 1px solid rgba(153, 187, 242, .22);
+  border-radius: 10px;
+  background: rgba(5, 15, 37, .48);
+  color: #f8fbff; font: inherit; outline: none;
+}
+.form-comentario textarea::placeholder { color: #93a7c5; opacity: 1; }
+.form-comentario textarea:focus { border-color: #50bade; box-shadow: 0 0 0 3px rgba(80, 186, 222, .12); }
+.form-comentario button,
+.btn-confirmar-eliminar,
+.btn-cancelar-eliminar,
+.seccion-comentarios > button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  font: inherit; font-size: 14px; font-weight: 700;
+  padding: 11px 19px; border-radius: 9px; cursor: pointer;
+  transition: filter .2s, transform .2s, background .2s;
+}
+.form-comentario button { color: #051e20; background: linear-gradient(115deg, #19b86c, #69dec0); border: 1px solid rgba(134, 246, 203, .5); }
+.form-comentario button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.seccion-comentarios > button { color: #c8f4ff; border: 1px solid var(--picala-line); background: #223d62; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.publicacion-card { padding: clamp(19px, 3.6vw, 29px); position: relative; overflow: hidden; }
+.publicacion-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, #19b86c, #46a7ee 52%, transparent); opacity: .8; }
+.publicacion-autor { display: flex; align-items: center; gap: 12px; }
+.avatar { display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; width: 47px; height: 47px; border-radius: 50%; border: 2px solid rgba(121, 231, 190, .45); background: linear-gradient(135deg, #1b846e, #263f77); color: #fff; font-weight: 800; }
+.avatar-imagen { width: 100%; height: 100%; object-fit: cover; }
+.autor-datos { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.autor-datos strong { font-size: 14px; color: #f1f7ff; overflow-wrap: anywhere; }
+.autor-datos span { font-size: 12px; color: #9cadcb; overflow-wrap: anywhere; }
+.publicacion-contenido { padding: 22px 0 18px; }
+.publicacion-contenido h3 { color: #f6faff; margin: 0 0 10px; font-size: clamp(18px, 2.5vw, 21px); letter-spacing: -.3px; overflow-wrap: anywhere; }
+.publicacion-contenido p { color: #cad7ed; margin: 0; line-height: 1.72; white-space: pre-wrap; overflow-wrap: anywhere; }
+.publicacion-imagen { display: block; width: 100%; max-height: 520px; object-fit: contain; margin-top: 18px; border: 1px solid rgba(152, 186, 231, .12); border-radius: 12px; background: #071429; }
+.publicacion-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 17px; border-top: 1px solid var(--picala-line); }
+.btn-me-gusta, .btn-eliminar, .btn-comentarios {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-radius: 9px;
+  border: 1px solid transparent; background: rgba(146, 174, 220, .075);
+  color: #bacbe5; font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+}
+.btn-me-gusta:hover:not(:disabled), .btn-comentarios:hover { background: rgba(94, 158, 235, .17); color: #f8fbff; border-color: rgba(117, 177, 242, .17); }
+.btn-me-gusta.activo { color: #ffa6ba; background: rgba(223, 65, 114, .13); border-color: rgba(244, 107, 147, .22); }
+.btn-me-gusta.activo .icono-corazon { fill: currentColor; }
+.btn-eliminar { margin-left: auto; color: #ffb2bd; }
+.btn-eliminar:hover:not(:disabled) { background: rgba(202, 65, 100, .17); border-color: rgba(245, 114, 147, .2); }
+.icono-svg { width: 18px; height: 18px; flex: 0 0 auto; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linejoin: round; stroke-linecap: round; vertical-align: middle; }
+
+/* Comentarios */
+.seccion-comentarios { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--picala-line); }
+.seccion-comentarios h4 { color: #f3f7ff; margin: 0 0 15px; font-size: 16px; }
+.seccion-comentarios > p, .sin-publicaciones p { color: var(--picala-muted); }
+.comentario { padding: 13px 15px; margin: 0 0 10px; border: 1px solid rgba(150, 190, 241, .11); border-radius: 11px; background: rgba(7, 18, 44, .48); }
+.comentario strong { color: #e9f3ff; }
+.comentario-fecha { display: block; margin-top: 4px; font-size: 11px; color: #9baecf; }
+.comentario p { margin: 9px 0 0; color: #cbd8ee; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.form-comentario { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.form-comentario button { align-self: flex-end; }
+
+/* Confirmation: high contrast in the same visual language */
+.confirmacion-eliminar { margin-top: 17px; padding: 17px; border-radius: 11px; border: 1px solid rgba(243, 125, 158, .3); background: rgba(88, 29, 58, .27); }
+.confirmacion-eliminar p { margin: 0 0 12px; color: #ffdbe2; }
+.confirmacion-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-confirmar-eliminar { background: #be415f; border: 1px solid #df7494; color: #fff; }
+.btn-cancelar-eliminar { background: rgba(200, 215, 244, .09); border: 1px solid var(--picala-line); color: #e6efff; }
+.mensaje-error, .mensaje-exito { border-radius: 9px; padding: 11px 13px; font-size: 13px; line-height: 1.5; }
+.mensaje-error { color: #ffd4de; background: rgba(166, 39, 76, .17); border: 1px solid rgba(244, 114, 150, .3); }
+.mensaje-exito { color: #b9f6d6; background: rgba(26, 157, 100, .14); border: 1px solid rgba(91, 233, 172, .24); }
+
+@media (max-width: 650px) {
+  .btn-eliminar { margin-left: 0; }
+  .publicacion-acciones { gap: 9px; }
+}

@@ -202,239 +202,30 @@
 
         @for (publicacion of publicaciones; track publicacion._id) {
 
-          <article class="publicacion-card">
-
-            <div class="publicacion-autor">
-
-              <div class="avatar">
-
-                @if (publicacion.autor?.fotoPerfil) {
-                  <img
-                    [src]="publicacion.autor?.fotoPerfil"
-                    alt="Foto de perfil"
-                    class="avatar-imagen"
-                  />
-                } @else {
-                  {{ (publicacion.autor?.nombre || '?').charAt(0) }}
-                }
-
-              </div>
-
-              <div class="autor-datos">
-
-                <strong>
-                  {{ publicacion.autor?.nombre || 'Usuario' }}
-                  {{ publicacion.autor?.apellido || 'no disponible' }}
-                </strong>
-
-                <span>
-                  @{{ publicacion.autor?.usuario || 'usuario' }}
-                  ·
-                  {{ publicacion.createdAt | date:'dd/MM/yyyy HH:mm' }}
-                </span>
-
-              </div>
-
-            </div>
-
-            <div class="publicacion-contenido">
-
-              <h3>{{ publicacion.titulo }}</h3>
-
-              <p>{{ publicacion.mensaje }}</p>
-
-              @if (publicacion.imagen) {
-                <img
-                  [src]="publicacion.imagen"
-                  [alt]="publicacion.titulo"
-                  class="publicacion-imagen"
-                />
-              }
-
-            </div>
-
-            
-            <div class="publicacion-acciones">
-
-              <button
-                type="button"
-                class="btn-me-gusta"
-                [class.activo]="leGusta(publicacion)"
-                [disabled]="publicacionesActualizando.has(publicacion._id)"
-                (click)="alternarMeGusta(publicacion)"
-              >
-
-                <svg class="icono-svg icono-corazon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-
-                <span>
-                  {{ publicacion.meGusta.length }}
-                  Me gusta
-                </span>
-
-              </button>
-
-
-              @if (esMiPublicacion(publicacion)) {
-
-                <button
-                  type="button"
-                  class="btn-eliminar"
-                  [disabled]="eliminandoPublicacion"
-                  (click)="solicitarEliminacion(publicacion._id)"
-                >
-                  <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg> Eliminar
-                </button>
-
-              }
-
-
-              <button
-                type="button"
-                class="btn-comentarios"
-                (click)="alternarComentarios(publicacion._id)"
-              >
-                <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9.1 9.1 0 0 1-4-.9L3 21l1.9-5.5a9.1 9.1 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3a8.5 8.5 0 0 1 8.5 8.5Z"/></svg>
-                {{ comentariosAbiertos.has(publicacion._id)
-                    ? 'Ocultar comentarios'
-                    : 'Ver comentarios' }}
-              </button>
-
-
-            </div>
-
-
-            @if (comentariosAbiertos.has(publicacion._id)) {
-
-              <section class="seccion-comentarios">
-
-                <h4>Comentarios</h4>
-
-                @if (comentariosCargando.has(publicacion._id)) {
-
-                  <p>Cargando comentarios...</p>
-
-                } @else {
-
-                  @for (
-                    comentario of comentariosPorPublicacion[publicacion._id] ?? [];
-                    track comentario._id
-                  ) {
-
-                    <div class="comentario">
-
-                      <strong>
-                        {{ comentario.autor?.nombre || 'Usuario' }}
-                        {{ comentario.autor?.apellido || '' }}
-                      </strong>
-
-                      <span class="comentario-fecha">
-                        {{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}
-                      </span>
-
-                      <p>{{ comentario.contenido }}</p>
-
-                    </div>
-
-                  } @empty {
-
-                    @if (!erroresComentarios[publicacion._id]) {
-                      <p>Todavía no hay comentarios.</p>
-                    }
-
-                  }
-
-                }
-
-                @if (erroresComentarios[publicacion._id]) {
-                  <p class="mensaje-error">
-                    {{ erroresComentarios[publicacion._id] }}
-                  </p>
-
-                  @if (!comentariosPorPublicacion[publicacion._id]) {
-                    <button
-                      type="button"
-                      (click)="cargarComentarios(publicacion._id)"
-                    >
-                      Reintentar
-                    </button>
-                  }
-                }
-
-                <form
-                  (ngSubmit)="enviarComentario(publicacion._id)"
-                  class="form-comentario"
-                >
-
-                  <textarea
-                    [name]="'comentario-' + publicacion._id"
-                    [(ngModel)]="textosComentarios[publicacion._id]"
-                    maxlength="1000"
-                    rows="3"
-                    placeholder="Escribí tu comentario..."
-                    required
-                  ></textarea>
-
-                  <button
-                    type="submit"
-                    [disabled]="comentariosEnviando.has(publicacion._id)"
-                  >
-                    <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                    {{ comentariosEnviando.has(publicacion._id)
-                        ? 'Enviando...'
-                        : 'Comentar' }}
-                  </button>
-
-                </form>
-
-              </section>
-
-            }
-
-
-            @if (publicacionAEliminar === publicacion._id) {
-
-              <div class="confirmacion-eliminar">
-
-                <p>
-                  ¿Estás seguro de que querés eliminar
-                  esta publicación?
-                </p>
-
-                <div class="confirmacion-acciones">
-
-                  <button
-                    type="button"
-                    class="btn-confirmar-eliminar"
-                    [disabled]="eliminandoPublicacion"
-                    (click)="eliminarPublicacion(publicacion._id)"
-                  >
-                    {{ eliminandoPublicacion
-                      ? 'Eliminando...'
-                      : 'Sí, eliminar' }}
-                  </button>
-
-                  <button
-                    type="button"
-                    class="btn-cancelar-eliminar"
-                    [disabled]="eliminandoPublicacion"
-                    (click)="cancelarEliminacion()"
-                  >
-                    Cancelar
-                  </button>
-
-                </div>
-
-                @if (errorEliminacion) {
-                  <p class="mensaje-error">
-                    {{ errorEliminacion }}
-                  </p>
-                }
-
-              </div>
-
-            }
-
-          </article>
+          <app-publicacion-card
+            [publicacion]="publicacion"
+            [leGusta]="leGusta(publicacion)"
+            [actualizandoMeGusta]="publicacionesActualizando.has(publicacion._id)"
+            [esPropia]="esMiPublicacion(publicacion)"
+            [eliminando]="eliminandoPublicacion"
+            [confirmandoEliminacion]="publicacionAEliminar === publicacion._id"
+            [errorEliminacion]="errorEliminacion"
+            [comentariosAbiertos]="comentariosAbiertos.has(publicacion._id)"
+            [comentariosCargando]="comentariosCargando.has(publicacion._id)"
+            [comentariosCargados]="comentariosPorPublicacion[publicacion._id] !== undefined"
+            [comentarios]="comentariosPorPublicacion[publicacion._id] ?? []"
+            [comentariosEnviando]="comentariosEnviando.has(publicacion._id)"
+            [textoComentario]="textosComentarios[publicacion._id] ?? ''"
+            [errorComentarios]="erroresComentarios[publicacion._id] ?? ''"
+            (meGustaClick)="alternarMeGusta(publicacion)"
+            (solicitarEliminacionClick)="solicitarEliminacion(publicacion._id)"
+            (confirmarEliminarClick)="eliminarPublicacion(publicacion._id)"
+            (cancelarEliminarClick)="cancelarEliminacion()"
+            (comentariosClick)="alternarComentarios(publicacion._id)"
+            (reintentarComentariosClick)="cargarComentarios(publicacion._id)"
+            (enviarComentarioClick)="enviarComentario(publicacion._id)"
+            (textoComentarioChange)="textosComentarios[publicacion._id] = $event"
+          />
 
         } @empty {
 

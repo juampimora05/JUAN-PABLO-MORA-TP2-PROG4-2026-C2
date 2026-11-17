@@ -1,0 +1,234 @@
+          <article class="publicacion-card">
+
+            <div class="publicacion-autor">
+
+              <div class="avatar">
+
+                @if (publicacion.autor?.fotoPerfil) {
+                  <img
+                    [src]="publicacion.autor?.fotoPerfil"
+                    alt="Foto de perfil"
+                    class="avatar-imagen"
+                  />
+                } @else {
+                  {{ (publicacion.autor?.nombre || '?').charAt(0) }}
+                }
+
+              </div>
+
+              <div class="autor-datos">
+
+                <strong>
+                  {{ publicacion.autor?.nombre || 'Usuario' }}
+                  {{ publicacion.autor?.apellido || 'no disponible' }}
+                </strong>
+
+                <span>
+                  @{{ publicacion.autor?.usuario || 'usuario' }}
+                  ·
+                  {{ publicacion.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </span>
+
+              </div>
+
+            </div>
+
+            <div class="publicacion-contenido">
+
+              <h3>{{ publicacion.titulo }}</h3>
+
+              <p>{{ publicacion.mensaje }}</p>
+
+              @if (publicacion.imagen) {
+                <img
+                  [src]="publicacion.imagen"
+                  [alt]="publicacion.titulo"
+                  class="publicacion-imagen"
+                />
+              }
+
+            </div>
+
+            
+            <div class="publicacion-acciones">
+
+              <button
+                type="button"
+                class="btn-me-gusta"
+                [class.activo]="leGusta"
+                [disabled]="actualizandoMeGusta"
+                (click)="meGustaClick.emit()"
+              >
+
+                <svg class="icono-svg icono-corazon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+
+                <span>
+                  {{ publicacion.meGusta.length }}
+                  Me gusta
+                </span>
+
+              </button>
+
+
+              @if (esPropia) {
+
+                <button
+                  type="button"
+                  class="btn-eliminar"
+                  [disabled]="eliminando"
+                  (click)="solicitarEliminacionClick.emit()"
+                >
+                  <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg> Eliminar
+                </button>
+
+              }
+
+
+              <button
+                type="button"
+                class="btn-comentarios"
+                (click)="comentariosClick.emit()"
+              >
+                <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9.1 9.1 0 0 1-4-.9L3 21l1.9-5.5a9.1 9.1 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3a8.5 8.5 0 0 1 8.5 8.5Z"/></svg>
+                {{ comentariosAbiertos
+                    ? 'Ocultar comentarios'
+                    : 'Ver comentarios' }}
+              </button>
+
+
+            </div>
+
+
+            @if (comentariosAbiertos) {
+
+              <section class="seccion-comentarios">
+
+                <h4>Comentarios</h4>
+
+                @if (comentariosCargando) {
+
+                  <p>Cargando comentarios...</p>
+
+                } @else {
+
+                  @for (
+                    comentario of comentarios;
+                    track comentario._id
+                  ) {
+
+                    <div class="comentario">
+
+                      <strong>
+                        {{ comentario.autor?.nombre || 'Usuario' }}
+                        {{ comentario.autor?.apellido || '' }}
+                      </strong>
+
+                      <span class="comentario-fecha">
+                        {{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                      </span>
+
+                      <p>{{ comentario.contenido }}</p>
+
+                    </div>
+
+                  } @empty {
+
+                    @if (!errorComentarios) {
+                      <p>Todavía no hay comentarios.</p>
+                    }
+
+                  }
+
+                }
+
+                @if (errorComentarios) {
+                  <p class="mensaje-error">
+                    {{ errorComentarios }}
+                  </p>
+
+                  @if (!comentariosCargados) {
+                    <button
+                      type="button"
+                      (click)="reintentarComentariosClick.emit()"
+                    >
+                      Reintentar
+                    </button>
+                  }
+                }
+
+                <form
+                  (ngSubmit)="enviarComentarioClick.emit()"
+                  class="form-comentario"
+                >
+
+                  <textarea
+                    [name]="'comentario-' + publicacion._id"
+                    [ngModel]="textoComentario"
+                    (ngModelChange)="textoComentarioChange.emit($event)"
+                    maxlength="1000"
+                    rows="3"
+                    placeholder="Escribí tu comentario..."
+                    required
+                  ></textarea>
+
+                  <button
+                    type="submit"
+                    [disabled]="comentariosEnviando"
+                  >
+                    <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    {{ comentariosEnviando
+                        ? 'Enviando...'
+                        : 'Comentar' }}
+                  </button>
+
+                </form>
+
+              </section>
+
+            }
+
+
+            @if (confirmandoEliminacion) {
+
+              <div class="confirmacion-eliminar">
+
+                <p>
+                  ¿Estás seguro de que querés eliminar
+                  esta publicación?
+                </p>
+
+                <div class="confirmacion-acciones">
+
+                  <button
+                    type="button"
+                    class="btn-confirmar-eliminar"
+                    [disabled]="eliminando"
+                    (click)="confirmarEliminarClick.emit()"
+                  >
+                    {{ eliminando
+                      ? 'Eliminando...'
+                      : 'Sí, eliminar' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-cancelar-eliminar"
+                    [disabled]="eliminando"
+                    (click)="cancelarEliminarClick.emit()"
+                  >
+                    Cancelar
+                  </button>
+
+                </div>
+
+                @if (errorEliminacion) {
+                  <p class="mensaje-error">
+                    {{ errorEliminacion }}
+                  </p>
+                }
+
+              </div>
+
+            }
+
+          </article>

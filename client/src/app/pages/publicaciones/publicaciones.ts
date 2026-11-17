@@ -5,6 +5,7 @@ import { DatePipe } from '@angular/common';
 
 import { Router } from '@angular/router';
 import { Navbar } from '../../components/navbar/navbar';
+import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
 
 import {
   PublicacionesService,
@@ -14,7 +15,7 @@ import {
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [Navbar, DatePipe, FormsModule],
+  imports: [Navbar, DatePipe, FormsModule, PublicacionCard],
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.css'
 })
@@ -422,9 +423,6 @@ export class Publicaciones implements OnInit {
         ) {
           this.paginaActual--;
         }
-
-        this.cargarPublicaciones();
-
 
         // Consultar nuevamente el feed para mantener
         // el total y la paginación actualizados.
