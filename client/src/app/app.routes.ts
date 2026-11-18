@@ -4,8 +4,13 @@ import { authGuard } from './guards/auth.guard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'login',
+    redirectTo: 'cargando',
     pathMatch: 'full'
+  },
+  {
+    path: 'cargando',
+    loadComponent: () =>
+      import('./pages/cargando/cargando').then(m => m.Cargando)
   },
   {
     path: 'login',
@@ -42,6 +47,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'login'
+    redirectTo: 'cargando'
   }
 ];

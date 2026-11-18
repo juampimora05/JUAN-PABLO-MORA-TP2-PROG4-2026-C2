@@ -63,6 +63,31 @@ export class AutenticacionController {
   }
 
 
+  // Sprint 3: comprobar que el JWT recibido sigue siendo válido.
+  @Post('autorizar')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  async autorizar(@Req() request: RequestAutenticado) {
+    // El guard verifica firma, vencimiento y usuario activo.
+    const usuarioId = request.usuarioActual!.id;
+    const usuario = await this.autenticacionService.obtenerMiPerfil(usuarioId);
+
+    return {
+      mensaje: 'Token válido',
+      usuario
+    };
+  }
+
+  // Sprint 3: generar otro JWT de 15 minutos mientras el actual siga vigente.
+  @Post('refrescar')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  async refrescar(@Req() request: RequestAutenticado) {
+    const usuarioId = request.usuarioActual!.id;
+    return this.autenticacionService.refrescarToken(usuarioId);
+  }
+
+
   @Get('mi-perfil')
   @UseGuards(JwtAuthGuard)
   async obtenerMiPerfil(

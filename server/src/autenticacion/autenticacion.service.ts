@@ -200,6 +200,27 @@ export class AutenticacionService {
   }
 
 
+  // Sprint 3: emitir un JWT nuevo a partir de un usuario validado.
+  // Nunca aceptamos el ID ni el perfil desde el body del cliente.
+  async refrescarToken(usuarioId: string) {
+    const usuario = await this.usuariosService.buscarPorId(usuarioId);
+
+    if (!usuario || !usuario.activo) {
+      throw new UnauthorizedException('El usuario no está autorizado');
+    }
+
+    const access_token = await this.jwtService.signAsync({
+      sub: usuario.id,
+      perfil: usuario.perfil
+    });
+
+    return {
+      mensaje: 'Sesión renovada correctamente',
+      access_token
+    };
+  }
+
+
   async obtenerMiPerfil(usuarioId: string) {
 
     // Buscar al usuario autenticado en MongoDB.

@@ -41,6 +41,9 @@ export class AuthService {
 
   private apiUrl = `${environment.apiUrl}/autenticacion`;
 
+  // Solo se marca como validada tras un login o una autorización del servidor.
+  private sesionValidadaPorServidor = false;
+
   registrar(datos: FormData) {
     return this.http.post<RespuestaRegistro>(
       `${this.apiUrl}/registro`,
@@ -59,6 +62,26 @@ export class AuthService {
 
   guardarSesion(token: string): void {
     sessionStorage.setItem('picala_token', token);
+    // El token recién emitido por nuestro login fue validado en el servidor.
+    this.sesionValidadaPorServidor = true;
+  }
+
+  // Al recargar el navegador esta variable vuelve a false.
+  estaSesionValidadaPorServidor(): boolean {
+    return this.sesionValidadaPorServidor;
+  }
+
+  marcarSesionValidada(): void {
+    this.sesionValidadaPorServidor = true;
+  }
+
+  autorizarSesion() {
+    const token = this.obtenerToken();
+    return this.http.post<{ mensaje: string; usuario: UsuarioRegistrado }>(
+      `${this.apiUrl}/autorizar`,
+      {},
+      { headers: { Authorization: `Bearer ${token ?? ''}` } }
+    );
   }
 
   obtenerToken(): string | null {
@@ -99,6 +122,7 @@ export class AuthService {
 
   cerrarSesion(): void {
     sessionStorage.removeItem('picala_token');
+    this.sesionValidadaPorServidor = false;
   }
 
 
