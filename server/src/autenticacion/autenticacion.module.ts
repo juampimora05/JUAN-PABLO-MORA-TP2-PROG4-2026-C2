@@ -28,7 +28,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
         return {
           secret,
           signOptions: {
-            expiresIn: '2m' as const
+            expiresIn: '5m' as const
           }
         };
       }
