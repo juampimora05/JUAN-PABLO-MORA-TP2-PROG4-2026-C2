@@ -16,10 +16,24 @@ export class Cargando implements OnInit {
 
   mensaje = 'Verificando tu sesión…';
 
+  // Permite que la pantalla y el spinner sean visibles incluso sin un JWT.
+  private readonly tiempoMinimoMs = 700;
+  private readonly inicio = Date.now();
+
+  private navegarCuandoSePueda(destino: string): void {
+    const transcurrido = Date.now() - this.inicio;
+    const restante = Math.max(0, this.tiempoMinimoMs - transcurrido);
+
+    setTimeout(() => {
+      void this.router.navigateByUrl(destino, { replaceUrl: true });
+    }, restante);
+  }
+
   ngOnInit(): void {
     // Si no hay JWT o está vencido, no hacemos una petición innecesaria.
     if (!this.auth.estaAutenticado()) {
-      void this.router.navigateByUrl('/login', { replaceUrl: true });
+      this.mensaje = 'Preparando el inicio de sesión…';
+      this.navegarCuandoSePueda('/login');
       return;
     }
 
@@ -35,13 +49,13 @@ export class Cargando implements OnInit {
           !solicitado.startsWith('/login')
           ? solicitado
           : '/publicaciones';
-        void this.router.navigateByUrl(destino, { replaceUrl: true });
+        this.navegarCuandoSePueda(destino);
       },
       error: () => {
         this.auth.cerrarSesion();
         this.mensaje = 'No pudimos validar tu sesión. Redirigiendo al ingreso…';
         this.cdr.markForCheck();
-        void this.router.navigateByUrl('/login', { replaceUrl: true });
+        this.navegarCuandoSePueda('/login');
       }
     });
   }
