@@ -25,6 +25,11 @@ export class PublicacionDetalle implements OnInit {
   actualizandoMeGusta = false;
   comentarios: Comentario[] = [];
   comentariosCargando = false;
+  cargandoMasComentarios = false;
+  hayMasComentarios = false;
+  readonly comentariosPorPagina = 5;
+  // Registros recibidos del GET; no incluye el comentario recién creado localmente.
+  offsetComentariosServidor = 0;
   comentariosCargados = false;
   comentariosEnviando = false;
   textoComentario = '';
@@ -46,6 +51,9 @@ export class PublicacionDetalle implements OnInit {
   cargarPublicacion(id: string): void {
     this.cargando = true;
     this.error = '';
+    this.comentarios = [];
+    this.offsetComentariosServidor = 0;
+    this.hayMasComentarios = false;
     this.publicacionesService.obtenerPorId(id).subscribe({
       next: ({ publicacion }) => {
         this.publicacion = publicacion;
@@ -102,20 +110,54 @@ export class PublicacionDetalle implements OnInit {
   cargarComentarios(): void {
     if (!this.publicacion || this.comentariosCargando) return;
     this.comentariosCargando = true;
+    this.comentariosCargados = false;
     this.errorComentarios = '';
-    this.publicacionesService.listarComentarios(this.publicacion._id).subscribe({
-      next: ({ comentarios }) => {
-        this.comentarios = comentarios;
-        this.comentariosCargados = true;
-        this.comentariosCargando = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.errorComentarios = 'No pudimos cargar los comentarios.';
-        this.comentariosCargando = false;
-        this.cdr.markForCheck();
-      }
-    });
+    this.publicacionesService
+      .listarComentarios(this.publicacion._id, 0, this.comentariosPorPagina)
+      .subscribe({
+        next: (respuesta) => {
+          this.comentarios = respuesta.comentarios;
+          this.offsetComentariosServidor = respuesta.comentarios.length;
+          this.hayMasComentarios = respuesta.hayMas;
+          this.comentariosCargados = true;
+          this.comentariosCargando = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.errorComentarios = 'No pudimos cargar los comentarios.';
+          this.comentariosCargando = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  cargarMasComentarios(): void {
+    if (!this.publicacion || !this.hayMasComentarios ||
+        this.comentariosCargando || this.cargandoMasComentarios) return;
+
+    this.cargandoMasComentarios = true;
+    this.errorComentarios = '';
+    const offset = this.offsetComentariosServidor;
+
+    this.publicacionesService
+      .listarComentarios(this.publicacion._id, offset, this.comentariosPorPagina)
+      .subscribe({
+        next: (respuesta) => {
+          // Evitar duplicados si una página comparte IDs con otra.
+          const idsCargados = new Set(this.comentarios.map(c => c._id));
+          const nuevos = respuesta.comentarios.filter(c => !idsCargados.has(c._id));
+          this.comentarios = [...this.comentarios, ...nuevos];
+          this.offsetComentariosServidor += respuesta.comentarios.length;
+          this.hayMasComentarios = respuesta.hayMas;
+          this.cargandoMasComentarios = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.errorComentarios = 'No pudimos cargar más comentarios. Intentá nuevamente.';
+          this.cargandoMasComentarios = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   enviarComentario(): void {
@@ -129,7 +171,7 @@ export class PublicacionDetalle implements OnInit {
     this.errorComentarios = '';
     this.publicacionesService.crearComentario(this.publicacion._id, contenido).subscribe({
       next: ({ comentario }) => {
-        this.comentarios = [...this.comentarios, comentario];
+        this.comentarios = [comentario, ...this.comentarios];
         this.textoComentario = '';
         this.comentariosCargados = true;
         this.comentariosEnviando = false;

@@ -79,33 +79,47 @@ export class ComentariosService {
   }
 
 
-	async listarPorPublicacion(publicacionId: string) {
+  async listarPorPublicacion(
+    publicacionId: string,
+    offset = 0,
+    limit = 10
+  ) {
+    if (!Types.ObjectId.isValid(publicacionId)) {
+      throw new BadRequestException('Identificador de publicación no válido');
+    }
 
-		if (!Types.ObjectId.isValid(publicacionId)) {
-			throw new BadRequestException(
-				'Identificador de publicación no válido'
-			);
-		}
+    const publicacion = await this.publicacionModel.exists({
+      _id: publicacionId,
+      activa: true
+    });
+    if (!publicacion) {
+      throw new NotFoundException('No se encontró la publicación');
+    }
 
-		const publicacion = await this.publicacionModel.findOne({
-			_id: publicacionId,
-			activa: true
-		});
+    const filtro = {
+      publicacion: new Types.ObjectId(publicacionId),
+      activo: true
+    };
 
-		if (!publicacion) {
-			throw new NotFoundException(
-				'No se encontró la publicación'
-			);
-		}
+    // Más recientes primero. _id desempata si coinciden las fechas.
+    const [comentarios, total] = await Promise.all([
+      this.comentarioModel
+        .find(filtro)
+        .populate('autor', 'nombre apellido usuario fotoPerfil')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(offset)
+        .limit(limit)
+        .exec(),
+      this.comentarioModel.countDocuments(filtro)
+    ]);
 
-		return this.comentarioModel
-			.find({
-				publicacion: new Types.ObjectId(publicacionId),
-				activo: true
-			})
-			.populate('autor', 'nombre apellido usuario fotoPerfil')
-			.sort({ createdAt: 1, _id: 1 })
-			.exec();
-	}
+    return {
+      comentarios,
+      total,
+      offset,
+      limit,
+      hayMas: offset + comentarios.length < total
+    };
+  }
 
 }

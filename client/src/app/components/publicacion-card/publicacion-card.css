@@ -103,3 +103,27 @@ button:disabled { opacity: .5; cursor: not-allowed; }
  border:1px solid rgba(105,205,235,.28); border-radius:9px; background:rgba(105,205,235,.1);
  color:#bcecf9; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
 .btn-ver-detalle:hover { background:rgba(105,205,235,.2); }
+
+/* Sprint 3: botón de paginación de comentarios */
+.btn-cargar-mas-comentarios {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  margin: 0.9rem 0;
+  border: 1px solid rgba(93, 167, 220, 0.35);
+  border-radius: 12px;
+  background: rgba(30, 68, 114, 0.42);
+  color: #d5edff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.btn-cargar-mas-comentarios:hover:not(:disabled) {
+  background: rgba(44, 93, 150, 0.62);
+  border-color: rgba(89, 205, 177, 0.65);
+}
+.btn-cargar-mas-comentarios:disabled { opacity: 0.6; cursor: wait; }
+.btn-cargar-mas-comentarios .icono-svg { width: 18px; height: 18px; }

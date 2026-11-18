@@ -167,6 +167,20 @@
                   }
                 }
 
+                @if (hayMasComentarios) {
+                  <button
+                    type="button"
+                    class="btn-cargar-mas-comentarios"
+                    [disabled]="comentariosCargando || cargandoMasComentarios"
+                    (click)="cargarMasComentariosClick.emit()"
+                  >
+                    <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 5v14m-7-7 7 7 7-7"/>
+                    </svg>
+                    {{ cargandoMasComentarios ? 'Cargando...' : 'Cargar más comentarios' }}
+                  </button>
+                }
+
                 <form
                   (ngSubmit)="enviarComentarioClick.emit()"
                   class="form-comentario"

@@ -5,7 +5,11 @@ import {
   Post,
   Req,
   UseGuards,
-  Get
+  Get,
+  Query,
+  BadRequestException,
+  DefaultValuePipe,
+  ParseIntPipe
 } from '@nestjs/common';
 
 import { ComentariosService } from './comentarios.service';
@@ -16,6 +20,7 @@ import { JwtAuthGuard } from '../autenticacion/guards/jwt-auth.guard';
 import type {
   RequestAutenticado
 } from '../autenticacion/guards/jwt-auth.guard';
+
 
 @Controller('publicaciones/:id/comentarios')
 export class ComentariosController {
@@ -47,20 +52,28 @@ export class ComentariosController {
   }
 
 
-	@Get()
-	async listar(
-		@Param('id') publicacionId: string
-	) {
+  @Get()
+  async listar(
+    @Param('id') publicacionId: string,
+    @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number
+  ) {
+    if (offset < 0) {
+      throw new BadRequestException('El offset no puede ser negativo');
+    }
+    if (limit < 1 || limit > 50) {
+      throw new BadRequestException('El limit debe estar entre 1 y 50');
+    }
 
-		const comentarios =
-			await this.comentariosService.listarPorPublicacion(
-				publicacionId
-			);
-
-		return {
-			mensaje: 'Comentarios obtenidos correctamente',
-			comentarios
-		};
-	}
+    const resultado = await this.comentariosService.listarPorPublicacion(
+      publicacionId,
+      offset,
+      limit
+    );
+    return {
+      mensaje: 'Comentarios obtenidos correctamente',
+      ...resultado
+    };
+  }
 
 }

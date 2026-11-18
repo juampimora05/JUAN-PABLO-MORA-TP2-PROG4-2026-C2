@@ -25,6 +25,8 @@ export class PublicacionCard {
   @Input() comentarios: Comentario[] = [];
   @Input() textoComentario = '';
   @Input() errorComentarios = '';
+  @Input() hayMasComentarios = false;
+  @Input() cargandoMasComentarios = false;
 
   @Output() verDetalleClick = new EventEmitter<void>();
   @Output() meGustaClick = new EventEmitter<void>();
@@ -34,5 +36,6 @@ export class PublicacionCard {
   @Output() comentariosClick = new EventEmitter<void>();
   @Output() reintentarComentariosClick = new EventEmitter<void>();
   @Output() enviarComentarioClick = new EventEmitter<void>();
+  @Output() cargarMasComentariosClick = new EventEmitter<void>();
   @Output() textoComentarioChange = new EventEmitter<string>();
 }

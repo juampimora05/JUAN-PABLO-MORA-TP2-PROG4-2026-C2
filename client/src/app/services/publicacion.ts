@@ -162,14 +162,18 @@ export class PublicacionesService {
   }
 
 
-  // Obtener comentarios de una publicación.
-  listarComentarios(publicacionId: string) {
-
+  // Obtener un bloque de comentarios desde MongoDB (más recientes primero).
+  listarComentarios(publicacionId: string, offset = 0, limit = 10) {
     return this.http.get<{
       mensaje: string;
       comentarios: Comentario[];
+      total: number;
+      offset: number;
+      limit: number;
+      hayMas: boolean;
     }>(
-      `${this.apiUrl}/${publicacionId}/comentarios`
+      `${this.apiUrl}/${publicacionId}/comentarios`,
+      { params: { offset, limit } }
     );
   }
 

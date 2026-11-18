@@ -32,6 +32,8 @@
         [comentariosCargando]="comentariosCargando"
         [comentariosCargados]="comentariosCargados"
         [comentarios]="comentarios"
+        [hayMasComentarios]="hayMasComentarios"
+        [cargandoMasComentarios]="cargandoMasComentarios"
         [comentariosEnviando]="comentariosEnviando"
         [textoComentario]="textoComentario"
         [errorComentarios]="errorComentarios"
@@ -42,6 +44,7 @@
         (comentariosClick)="cargarComentarios()"
         (reintentarComentariosClick)="cargarComentarios()"
         (enviarComentarioClick)="enviarComentario()"
+        (cargarMasComentariosClick)="cargarMasComentarios()"
         (textoComentarioChange)="textoComentario = $event"
       />
     }

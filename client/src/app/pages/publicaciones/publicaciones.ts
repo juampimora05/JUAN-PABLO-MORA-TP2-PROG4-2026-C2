@@ -75,6 +75,13 @@ export class Publicaciones implements OnInit {
 
   comentariosPorPublicacion: Record<string, Comentario[]> = {};
 
+  // Estado de paginación independiente para cada publicación del feed.
+  readonly comentariosPorPagina = 5;
+  offsetComentariosPorPublicacion: Record<string, number> = {};
+  hayMasComentariosPorPublicacion: Record<string, boolean> = {};
+  cargandoMasComentarios = new Set<string>();
+
+
   comentariosAbiertos = new Set<string>();
   comentariosCargando = new Set<string>();
   comentariosEnviando = new Set<string>();
@@ -493,30 +500,62 @@ export class Publicaciones implements OnInit {
 
   cargarComentarios(publicacionId: string): void {
 
+    if (this.comentariosCargando.has(publicacionId)) return;
+
     this.comentariosCargando.add(publicacionId);
     this.erroresComentarios[publicacionId] = '';
 
+    // Primera página: solo cinco, no todos.
     this.publicacionesService
-      .listarComentarios(publicacionId)
+      .listarComentarios(publicacionId, 0, this.comentariosPorPagina)
       .subscribe({
-
         next: (respuesta) => {
-
-          this.comentariosPorPublicacion[publicacionId] =
-            respuesta.comentarios;
-
+          this.comentariosPorPublicacion[publicacionId] = respuesta.comentarios;
+          this.offsetComentariosPorPublicacion[publicacionId] = respuesta.comentarios.length;
+          this.hayMasComentariosPorPublicacion[publicacionId] = respuesta.hayMas;
           this.comentariosCargando.delete(publicacionId);
           this.cdr.markForCheck();
         },
-
         error: (error) => {
-
           console.error('Error al cargar comentarios:', error);
-
           this.erroresComentarios[publicacionId] =
             'No se pudieron cargar los comentarios.';
-
           this.comentariosCargando.delete(publicacionId);
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  cargarMasComentarios(publicacionId: string): void {
+    if (!this.hayMasComentariosPorPublicacion[publicacionId] ||
+        this.comentariosCargando.has(publicacionId) ||
+        this.cargandoMasComentarios.has(publicacionId)) return;
+
+    this.cargandoMasComentarios.add(publicacionId);
+    this.erroresComentarios[publicacionId] = '';
+    const offset = this.offsetComentariosPorPublicacion[publicacionId] ?? 0;
+
+    this.publicacionesService
+      .listarComentarios(publicacionId, offset, this.comentariosPorPagina)
+      .subscribe({
+        next: (respuesta) => {
+          const anteriores = this.comentariosPorPublicacion[publicacionId] ?? [];
+          const idsExistentes = new Set(anteriores.map(c => c._id));
+          const nuevos = respuesta.comentarios.filter(c => !idsExistentes.has(c._id));
+
+          this.comentariosPorPublicacion[publicacionId] = [...anteriores, ...nuevos];
+          // El offset cuenta registros devueltos por MongoDB, no solo nuevos.
+          this.offsetComentariosPorPublicacion[publicacionId] =
+            offset + respuesta.comentarios.length;
+          this.hayMasComentariosPorPublicacion[publicacionId] = respuesta.hayMas;
+          this.cargandoMasComentarios.delete(publicacionId);
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          console.error('Error al cargar más comentarios:', error);
+          this.erroresComentarios[publicacionId] =
+            'No se pudieron cargar más comentarios. Intentá nuevamente.';
+          this.cargandoMasComentarios.delete(publicacionId);
           this.cdr.markForCheck();
         }
       });
@@ -550,10 +589,16 @@ export class Publicaciones implements OnInit {
           const comentarios =
             this.comentariosPorPublicacion[publicacionId] ?? [];
 
+          // El backend ordena los comentarios del más reciente al más antiguo.
           this.comentariosPorPublicacion[publicacionId] = [
-            ...comentarios,
-            respuesta.comentario
+            respuesta.comentario,
+            ...comentarios
           ];
+
+          // La creación agregó un registro nuevo al comienzo del listado del servidor.
+          // Avanzar el offset evita repetir un registro al pedir la siguiente página.
+          this.offsetComentariosPorPublicacion[publicacionId] =
+            (this.offsetComentariosPorPublicacion[publicacionId] ?? 0) + 1;
 
           this.textosComentarios[publicacionId] = '';
           this.comentariosEnviando.delete(publicacionId);
