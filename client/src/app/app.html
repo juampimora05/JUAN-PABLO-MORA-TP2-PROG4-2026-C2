@@ -1,1 +1,49 @@
 <router-outlet />
+
+@if (auth.mostrarAvisoRenovacion()) {
+  <div class="sesion-overlay" role="presentation">
+    <section
+      class="sesion-modal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="sesion-titulo"
+      aria-describedby="sesion-descripcion"
+    >
+      <div class="sesion-icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </div>
+      <span class="sesion-etiqueta">PICALA · SEGURIDAD DE SESIÓN</span>
+      <h2 id="sesion-titulo">Tu sesión está por vencer</h2>
+      <p id="sesion-descripcion">
+        Quedan aproximadamente cinco minutos de sesión.
+        ¿Querés extenderla por otros quince minutos?
+      </p>
+
+      @if (auth.errorRenovacion()) {
+        <p class="sesion-error" role="alert">{{ auth.errorRenovacion() }}</p>
+      }
+
+      <div class="sesion-acciones">
+        <button
+          type="button"
+          class="sesion-renovar"
+          [disabled]="auth.renovandoSesion()"
+          (click)="auth.renovarSesion()"
+        >
+          {{ auth.renovandoSesion() ? 'Renovando sesión...' : 'Extender mi sesión' }}
+        </button>
+        <button
+          type="button"
+          class="sesion-salir"
+          [disabled]="auth.renovandoSesion()"
+          (click)="auth.finalizarSesionPorVencimiento()"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    </section>
+  </div>
+}

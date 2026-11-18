@@ -142,6 +142,8 @@ export class AutenticacionService {
   
   async login(datos: LoginDto) {
 
+    console.log('ENTRÓ AL LOGIN DEL BACKEND LOCAL');
+
     // 1. Buscar por correo o nombre de usuario.
     const usuario = await this.usuariosService.buscarParaLogin(
       datos.usuario
@@ -179,6 +181,10 @@ export class AutenticacionService {
       sub: usuario.id,
       perfil: usuario.perfil
     });
+
+    const datosToken = this.jwtService.decode(token);
+
+    console.log('JWT generado por NestJS:', datosToken);
 
     // 6. Devolver el token y los datos públicos.
     return {

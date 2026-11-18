@@ -1,5 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface UsuarioRegistrado {
@@ -38,11 +40,22 @@ export interface RespuestaLogin {
 export class AuthService {
 
   private http = inject(HttpClient);
+  private router = inject(Router);
 
   private apiUrl = `${environment.apiUrl}/autenticacion`;
 
   // Solo se marca como validada tras un login o una autorización del servidor.
   private sesionValidadaPorServidor = false;
+
+  // Señales leídas desde el componente raíz (app.html).
+  readonly mostrarAvisoRenovacion = signal(false);
+  readonly renovandoSesion = signal(false);
+  readonly errorRenovacion = signal('');
+
+  private temporizadorAviso: ReturnType<typeof setTimeout> | null = null;
+  private temporizadorExpiracion: ReturnType<typeof setTimeout> | null = null;
+  private readonly anticipacionAvisoMs = 5 * 60 * 1000;
+
 
   registrar(datos: FormData) {
     return this.http.post<RespuestaRegistro>(
@@ -64,6 +77,7 @@ export class AuthService {
     sessionStorage.setItem('picala_token', token);
     // El token recién emitido por nuestro login fue validado en el servidor.
     this.sesionValidadaPorServidor = true;
+    this.iniciarMonitorSesion();
   }
 
   // Al recargar el navegador esta variable vuelve a false.
@@ -123,6 +137,10 @@ export class AuthService {
   cerrarSesion(): void {
     sessionStorage.removeItem('picala_token');
     this.sesionValidadaPorServidor = false;
+    this.limpiarTemporizadores();
+    this.mostrarAvisoRenovacion.set(false);
+    this.renovandoSesion.set(false);
+    this.errorRenovacion.set('');
   }
 
 
@@ -169,6 +187,124 @@ export class AuthService {
         }
       }
     );
+  }
+
+
+  /**
+   * Se llama al iniciar Angular y cada vez que se guarda un JWT nuevo.
+   * Usamos la fecha exp del token para el aviso visual, NO para autorizar:
+   * la firma y los permisos siguen verificándose en NestJS.
+   */
+  iniciarMonitorSesion(): void {
+    this.limpiarTemporizadores();
+    this.mostrarAvisoRenovacion.set(false);
+    this.errorRenovacion.set('');
+
+    const token = this.obtenerToken();
+    if (!token) return;
+
+    const vencimientoMs = this.leerExpiracionMs(token);
+    if (vencimientoMs === null || vencimientoMs <= Date.now()) {
+      this.cerrarSesion();
+      return;
+    }
+
+    const hastaAvisoMs = Math.max(
+      0,
+      vencimientoMs - this.anticipacionAvisoMs - Date.now()
+    );
+    const hastaExpiracionMs = Math.max(0, vencimientoMs - Date.now());
+
+    this.temporizadorAviso = setTimeout(() => {
+      // Confirmar que sigue siendo el token que originó este temporizador.
+      if (this.obtenerToken() === token) {
+        this.mostrarAvisoRenovacion.set(true);
+      }
+    }, hastaAvisoMs);
+
+    this.temporizadorExpiracion = setTimeout(() => {
+      if (this.obtenerToken() === token) {
+        this.finalizarSesionPorVencimiento();
+      }
+    }, hastaExpiracionMs);
+
+    console.log('Monitor de sesión iniciado');
+
+    console.log(
+      'Segundos hasta mostrar el aviso:',
+      hastaAvisoMs / 1000
+    );
+
+    console.log(
+      'Segundos hasta cerrar sesión:',
+      hastaExpiracionMs / 1000
+    );
+  }
+
+  /** Extrae exp de la parte payload del JWT, en milisegundos. */
+  private leerExpiracionMs(token: string): number | null {
+    try {
+      const parte = token.split('.')[1];
+      if (!parte) return null;
+      const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64));
+      return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** El JWT actual debe seguir válido para que NestJS lo renueve. */
+  renovarSesion(): void {
+    if (this.renovandoSesion()) return;
+
+    if (!this.estaAutenticado()) {
+      this.finalizarSesionPorVencimiento();
+      return;
+    }
+
+    this.renovandoSesion.set(true);
+    this.errorRenovacion.set('');
+    const tokenActual = this.obtenerToken();
+
+    this.http.post<{ mensaje: string; access_token: string }>(
+      `${this.apiUrl}/refrescar`,
+      {},
+      { headers: { Authorization: `Bearer ${tokenActual ?? ''}` } }
+    ).pipe(
+      finalize(() => this.renovandoSesion.set(false))
+    ).subscribe({
+      next: (respuesta) => {
+        // Si el usuario cerró sesión mientras respondía el servidor, no reabrirla.
+        if (this.obtenerToken() !== tokenActual) return;
+        if (!respuesta.access_token) {
+          this.errorRenovacion.set('El servidor no devolvió un token válido.');
+          return;
+        }
+        this.guardarSesion(respuesta.access_token);
+      },
+      error: (error) => {
+        if (this.obtenerToken() !== tokenActual) return;
+        if (error.status === 401 || error.status === 403) {
+          this.finalizarSesionPorVencimiento();
+          return;
+        }
+        this.errorRenovacion.set('No pudimos renovar tu sesión. Intentá nuevamente.');
+      }
+    });
+  }
+
+  /** Acción del modal para finalizar la sesión de forma segura. */
+  finalizarSesionPorVencimiento(): void {
+    this.cerrarSesion();
+    void this.router.navigateByUrl('/', { replaceUrl: true });
+  }
+
+  private limpiarTemporizadores(): void {
+    if (this.temporizadorAviso !== null) clearTimeout(this.temporizadorAviso);
+    if (this.temporizadorExpiracion !== null) clearTimeout(this.temporizadorExpiracion);
+    this.temporizadorAviso = null;
+    this.temporizadorExpiracion = null;
   }
 
 }
