@@ -28,6 +28,17 @@ export class PublicacionCard {
   @Input() hayMasComentarios = false;
   @Input() cargandoMasComentarios = false;
 
+  @Input() usuarioActualId = '';
+  @Input() comentarioEnEdicionId = '';
+  @Input() textoEdicionComentario = '';
+  @Input() guardandoEdicionComentario = false;
+  @Input() errorEdicionComentario = '';
+
+  @Output() iniciarEdicionComentarioClick = new EventEmitter<Comentario>();
+  @Output() cancelarEdicionComentarioClick = new EventEmitter<void>();
+  @Output() guardarEdicionComentarioClick = new EventEmitter<void>();
+  @Output() textoEdicionComentarioChange = new EventEmitter<string>();
+
   @Output() verDetalleClick = new EventEmitter<void>();
   @Output() meGustaClick = new EventEmitter<void>();
   @Output() solicitarEliminacionClick = new EventEmitter<void>();

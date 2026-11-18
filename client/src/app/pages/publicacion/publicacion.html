@@ -32,6 +32,11 @@
         [comentariosCargando]="comentariosCargando"
         [comentariosCargados]="comentariosCargados"
         [comentarios]="comentarios"
+        [usuarioActualId]="usuarioActualId"
+        [comentarioEnEdicionId]="comentarioEnEdicionId"
+        [textoEdicionComentario]="textoEdicionComentario"
+        [guardandoEdicionComentario]="guardandoEdicionComentario"
+        [errorEdicionComentario]="errorEdicionComentario"
         [hayMasComentarios]="hayMasComentarios"
         [cargandoMasComentarios]="cargandoMasComentarios"
         [comentariosEnviando]="comentariosEnviando"
@@ -46,6 +51,10 @@
         (enviarComentarioClick)="enviarComentario()"
         (cargarMasComentariosClick)="cargarMasComentarios()"
         (textoComentarioChange)="textoComentario = $event"
+        (iniciarEdicionComentarioClick)="iniciarEdicionComentario($event)"
+        (cancelarEdicionComentarioClick)="cancelarEdicionComentario()"
+        (guardarEdicionComentarioClick)="guardarEdicionComentario()"
+        (textoEdicionComentarioChange)="textoEdicionComentario = $event"
       />
     }
   </div>

@@ -89,6 +89,67 @@ export class Publicaciones implements OnInit {
   textosComentarios: Record<string, string> = {};
   erroresComentarios: Record<string, string> = {};
 
+  comentarioEnEdicionId = '';
+  comentarioPublicacionEnEdicionId = '';
+  textoEdicionComentario = '';
+  guardandoEdicionComentario = false;
+  errorEdicionComentario = '';
+
+  get usuarioActualId(): string { return this.authService.obtenerUsuarioId() ?? ''; }
+
+  iniciarEdicionComentario(publicacionId: string, comentario: Comentario): void {
+    if (!this.usuarioActualId || comentario.autor?._id !== this.usuarioActualId) return;
+    this.comentarioPublicacionEnEdicionId = publicacionId;
+    this.comentarioEnEdicionId = comentario._id;
+    this.textoEdicionComentario = comentario.contenido;
+    this.errorEdicionComentario = '';
+  }
+
+  cancelarEdicionComentario(): void {
+    if (this.guardandoEdicionComentario) return;
+    this.comentarioEnEdicionId = '';
+    this.comentarioPublicacionEnEdicionId = '';
+    this.textoEdicionComentario = '';
+    this.errorEdicionComentario = '';
+  }
+
+  guardarEdicionComentario(): void {
+    const publicacionId = this.comentarioPublicacionEnEdicionId;
+    const comentarioId = this.comentarioEnEdicionId;
+    const contenido = this.textoEdicionComentario.trim();
+    if (this.guardandoEdicionComentario || !publicacionId || !comentarioId) return;
+    if (!contenido || contenido.length > 1000) {
+      this.errorEdicionComentario = 'Escribí entre 1 y 1000 caracteres.';
+      return;
+    }
+    this.guardandoEdicionComentario = true;
+    this.errorEdicionComentario = '';
+    this.publicacionesService.editarComentario(publicacionId, comentarioId, contenido).subscribe({
+      next: ({ comentario }) => {
+        this.comentariosPorPublicacion[publicacionId] =
+          (this.comentariosPorPublicacion[publicacionId] ?? []).map(c =>
+            c._id === comentarioId ? comentario : c
+          );
+        this.guardandoEdicionComentario = false;
+        this.cancelarEdicionComentario();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.guardandoEdicionComentario = false;
+        if (error.status === 401) {
+          this.authService.cerrarSesion();
+          this.router.navigate(['/login']);
+          return;
+        }
+        this.errorEdicionComentario = error.status === 403
+          ? 'Solo podés editar tus propios comentarios.'
+          : 'No se pudo guardar la edición. Intentá nuevamente.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+
 
 
   verDetalle(publicacionId: string): void {

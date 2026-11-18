@@ -41,7 +41,9 @@ export interface Comentario {
   } | null;
   publicacion: string;
   activo: boolean;
+  modificado?: boolean;
   createdAt: string;
+  updatedAt?: string;
 }
 
 
@@ -196,6 +198,16 @@ export class PublicacionesService {
           Authorization: `Bearer ${token ?? ''}`
         }
       }
+    );
+  }
+
+
+  editarComentario(publicacionId: string, comentarioId: string, contenido: string) {
+    const token = this.authService.obtenerToken();
+    return this.http.put<{ mensaje: string; comentario: Comentario }>(
+      `${this.apiUrl}/${publicacionId}/comentarios/${comentarioId}`,
+      { contenido },
+      { headers: { Authorization: `Bearer ${token ?? ''}` } }
     );
   }
 

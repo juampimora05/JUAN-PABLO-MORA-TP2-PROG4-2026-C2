@@ -18,6 +18,7 @@ import {
 } from '../publicaciones/schemas/publicacion.schema';
 
 import { CrearComentarioDto } from './dto/crear-comentario.dto';
+import { EditarComentarioDto } from './dto/editar-comentario.dto';
 
 @Injectable()
 export class ComentariosService {
@@ -120,6 +121,55 @@ export class ComentariosService {
       limit,
       hayMas: offset + comentarios.length < total
     };
+  }
+
+
+  async editar(
+    publicacionId: string,
+    comentarioId: string,
+    usuarioId: string,
+    datos: EditarComentarioDto
+  ) {
+    if (![publicacionId, comentarioId, usuarioId].every(Types.ObjectId.isValid)) {
+      throw new BadRequestException('Identificador no válido');
+    }
+
+    // No permitir editar comentarios de publicaciones eliminadas.
+    const publicacionActiva = await this.publicacionModel.exists({
+      _id: publicacionId, activa: true
+    });
+    if (!publicacionActiva) {
+      throw new NotFoundException('La publicación no está disponible');
+    }
+
+    const comentario = await this.comentarioModel.findOne({
+      _id: comentarioId,
+      publicacion: new Types.ObjectId(publicacionId),
+      activo: true
+    });
+    if (!comentario) {
+      throw new NotFoundException('No se encontró el comentario');
+    }
+    if (comentario.autor.toString() !== usuarioId) {
+      throw new ForbiddenException('Solo podés editar tus propios comentarios');
+    }
+
+    // La comprobación del autor también forma parte de la actualización.
+    const actualizado = await this.comentarioModel.findOneAndUpdate(
+      {
+        _id: comentarioId,
+        publicacion: new Types.ObjectId(publicacionId),
+        autor: new Types.ObjectId(usuarioId),
+        activo: true
+      },
+      { $set: { contenido: datos.contenido.trim(), modificado: true } },
+      { new: true, runValidators: true }
+    ).populate('autor', 'nombre apellido usuario fotoPerfil').exec();
+
+    if (!actualizado) {
+      throw new NotFoundException('El comentario ya no está disponible');
+    }
+    return actualizado;
   }
 
 }

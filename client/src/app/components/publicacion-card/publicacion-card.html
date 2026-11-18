@@ -138,7 +138,38 @@
                         {{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}
                       </span>
 
-                      <p>{{ comentario.contenido }}</p>
+                      @if (comentario.modificado) {
+                        <span class="comentario-editado">Editado</span>
+                      }
+
+                      @if (comentarioEnEdicionId === comentario._id) {
+                        <form class="form-editar-comentario" (ngSubmit)="guardarEdicionComentarioClick.emit()">
+                          <textarea
+                            [name]="'editar-' + comentario._id"
+                            [ngModel]="textoEdicionComentario"
+                            (ngModelChange)="textoEdicionComentarioChange.emit($event)"
+                            maxlength="1000" rows="3" required
+                            aria-label="Editar comentario"
+                          ></textarea>
+                          @if (errorEdicionComentario) {
+                            <p class="mensaje-error" role="alert">{{ errorEdicionComentario }}</p>
+                          }
+                          <div class="edicion-acciones">
+                            <button type="submit" [disabled]="guardandoEdicionComentario || !textoEdicionComentario.trim() || textoEdicionComentario.trim().length > 1000">
+                              {{ guardandoEdicionComentario ? 'Guardando...' : 'Guardar cambios' }}
+                            </button>
+                            <button type="button" [disabled]="guardandoEdicionComentario" (click)="cancelarEdicionComentarioClick.emit()">Cancelar</button>
+                          </div>
+                        </form>
+                      } @else {
+                        <p>{{ comentario.contenido }}</p>
+                        @if (usuarioActualId && comentario.autor?._id === usuarioActualId) {
+                          <button type="button" class="btn-editar-comentario" (click)="iniciarEdicionComentarioClick.emit(comentario)">
+                            <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>
+                            Editar
+                          </button>
+                        }
+                      }
 
                     </div>
 

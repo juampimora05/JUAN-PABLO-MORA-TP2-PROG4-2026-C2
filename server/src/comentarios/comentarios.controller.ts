@@ -7,20 +7,21 @@ import {
   UseGuards,
   Get,
   Query,
-  BadRequestException,
+  ParseIntPipe,
   DefaultValuePipe,
-  ParseIntPipe
+  BadRequestException,
+  Put
 } from '@nestjs/common';
 
 import { ComentariosService } from './comentarios.service';
 import { CrearComentarioDto } from './dto/crear-comentario.dto';
+import { EditarComentarioDto } from './dto/editar-comentario.dto';
 
 import { JwtAuthGuard } from '../autenticacion/guards/jwt-auth.guard';
 
 import type {
   RequestAutenticado
 } from '../autenticacion/guards/jwt-auth.guard';
-
 
 @Controller('publicaciones/:id/comentarios')
 export class ComentariosController {
@@ -74,6 +75,21 @@ export class ComentariosController {
       mensaje: 'Comentarios obtenidos correctamente',
       ...resultado
     };
+  }
+
+
+  @Put(':comentarioId')
+  @UseGuards(JwtAuthGuard)
+  async editar(
+    @Param('id') publicacionId: string,
+    @Param('comentarioId') comentarioId: string,
+    @Body() datos: EditarComentarioDto,
+    @Req() request: RequestAutenticado
+  ) {
+    const comentario = await this.comentariosService.editar(
+      publicacionId, comentarioId, request.usuarioActual!.id, datos
+    );
+    return { mensaje: 'Comentario editado correctamente', comentario };
   }
 
 }

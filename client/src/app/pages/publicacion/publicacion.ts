@@ -34,6 +34,55 @@ export class PublicacionDetalle implements OnInit {
   comentariosEnviando = false;
   textoComentario = '';
   errorComentarios = '';
+  comentarioEnEdicionId = '';
+  textoEdicionComentario = '';
+  guardandoEdicionComentario = false;
+  errorEdicionComentario = '';
+
+  get usuarioActualId(): string { return this.authService.obtenerUsuarioId() ?? ''; }
+
+  iniciarEdicionComentario(comentario: Comentario): void {
+    if (!this.usuarioActualId || comentario.autor?._id !== this.usuarioActualId) return;
+    this.comentarioEnEdicionId = comentario._id;
+    this.textoEdicionComentario = comentario.contenido;
+    this.errorEdicionComentario = '';
+  }
+
+  cancelarEdicionComentario(): void {
+    if (this.guardandoEdicionComentario) return;
+    this.comentarioEnEdicionId = '';
+    this.textoEdicionComentario = '';
+    this.errorEdicionComentario = '';
+  }
+
+  guardarEdicionComentario(): void {
+    if (!this.publicacion || !this.comentarioEnEdicionId || this.guardandoEdicionComentario) return;
+    const contenido = this.textoEdicionComentario.trim();
+    if (!contenido || contenido.length > 1000) {
+      this.errorEdicionComentario = 'Escribí entre 1 y 1000 caracteres.';
+      return;
+    }
+    const comentarioId = this.comentarioEnEdicionId;
+    this.guardandoEdicionComentario = true;
+    this.errorEdicionComentario = '';
+    this.publicacionesService.editarComentario(this.publicacion._id, comentarioId, contenido).subscribe({
+      next: ({ comentario }) => {
+        this.comentarios = this.comentarios.map(c => c._id === comentarioId ? comentario : c);
+        this.guardandoEdicionComentario = false;
+        this.cancelarEdicionComentario();
+        this.cdr.markForCheck();
+      },
+      error: (respuesta) => {
+        this.guardandoEdicionComentario = false;
+        this.errorEdicionComentario = respuesta.status === 403
+          ? 'Solo podés editar tus propios comentarios.'
+          : 'No se pudo guardar la edición. Intentá nuevamente.';
+        this.manejarSesionVencida(respuesta);
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   confirmandoEliminacion = false;
   eliminando = false;
   errorEliminacion = '';

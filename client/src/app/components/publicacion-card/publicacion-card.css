@@ -127,3 +127,14 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 }
 .btn-cargar-mas-comentarios:disabled { opacity: 0.6; cursor: wait; }
 .btn-cargar-mas-comentarios .icono-svg { width: 18px; height: 18px; }
+
+/* Sprint 3: edición de comentarios (integrada con Noche de Estadio). */
+.comentario-editado { display:inline-block; margin-left:.5rem; font-size:.75rem; color:#9eb6dc; font-style:italic; }
+.btn-editar-comentario { display:inline-flex; gap:.4rem; align-items:center; padding:.25rem .5rem; margin-top:.25rem; border:1px solid #385374; border-radius:.5rem; color:#bfe7ff; background:#172b4e; cursor:pointer; font-size:.8rem; }
+.btn-editar-comentario .icono-svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.form-editar-comentario { margin-top:.5rem; display:grid; gap:.6rem; }
+.form-editar-comentario textarea { width:100%; min-height:85px; padding:.75rem; border-radius:.65rem; border:1px solid #385374; background:#0d1c36; color:#eef5ff; font:inherit; resize:vertical; }
+.form-editar-comentario textarea:focus-visible { outline:2px solid #37b5eb; outline-offset:2px; }
+.edicion-acciones { display:flex; flex-wrap:wrap; gap:.6rem; }
+.edicion-acciones button { background:#1c4365; color:#fff; border:1px solid #426487; border-radius:.55rem; padding:.55rem .85rem; cursor:pointer; }
+.edicion-acciones button:disabled { opacity:.55; cursor:not-allowed; }

@@ -135,6 +135,9 @@
                         <span>{{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
                       </div>
                       <p>{{ comentario.contenido }}</p>
+                      @if (comentario.modificado) {
+                        <span class="perfil-comentario-editado">Editado</span>
+                      }
                     </div>
                   } @empty {
                     <p class="sin-comentarios">Esta publicación todavía no tiene comentarios.</p>

@@ -189,3 +189,5 @@
   .perfil-publicacion-encabezado { flex-direction: column; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .perfil-indicador { animation: none; } }
+
+.perfil-comentario-editado { font-size:.75rem; font-style:italic; color:#a2b5d5; }
