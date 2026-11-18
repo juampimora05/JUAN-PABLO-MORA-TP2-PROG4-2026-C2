@@ -68,30 +68,75 @@ export class PublicacionesService {
   }
 
   
+  
   async listar(
     offset = 0,
     limit = 10,
-    orden: 'recientes' | 'antiguas' | 'mas-gustados' = 'recientes'
+    orden: 'recientes' | 'antiguas' | 'mas-gustados' = 'recientes',
+    usuarioId?: string
   ) {
 
-    const filtro = { activa: true };
+    console.log('Usuario recibido en service:', usuarioId);
+
+    // 1. Filtrar siempre publicaciones activas.
+    const filtro: {
+      activa: boolean;
+      autor?: Types.ObjectId;
+    } = {
+      activa: true
+    };
+
+    // 2. Si se envió usuarioId, agregar el filtro por autor.
+    if (usuarioId) {
+
+      if (!Types.ObjectId.isValid(usuarioId)) {
+        throw new BadRequestException(
+          'El identificador del usuario no es válido'
+        );
+      }
+
+      filtro.autor = new Types.ObjectId(usuarioId);
+    }
+    console.log('Filtro aplicado a MongoDB:', filtro);
+
+
+    const pruebaFiltro = await this.publicacionModel
+      .find(filtro)
+      .select('titulo autor activa')
+      .lean()
+      .exec();
+
+    console.log(
+      'Cantidad de publicaciones filtradas:',
+      pruebaFiltro.length
+    );
+
+    console.log(
+      'Autores encontrados:',
+      pruebaFiltro.map((publicacion) =>
+        publicacion.autor?.toString()
+      )
+    );
+
 
     let publicaciones;
 
+    // 3. Ordenar por cantidad de Me gusta.
     if (orden === 'mas-gustados') {
 
-      // Calcular los likes y ordenar antes de paginar.
       const resultado = await this.publicacionModel.aggregate([
-        { $match: filtro },
-
+        {
+          $match: filtro
+        },
         {
           $addFields: {
             cantidadMeGusta: {
-              $size: { $ifNull: ['$meGusta', []] }
+              $size: {
+                $ifNull: ['$meGusta', []]
+              }
             }
           }
         },
-
         {
           $sort: {
             cantidadMeGusta: -1,
@@ -99,12 +144,14 @@ export class PublicacionesService {
             _id: -1
           }
         },
-
-        { $skip: offset },
-        { $limit: limit }
+        {
+          $skip: offset
+        },
+        {
+          $limit: limit
+        }
       ]);
 
-      // Recuperar los datos públicos de los autores.
       publicaciones = await this.publicacionModel.populate(
         resultado,
         {
@@ -115,13 +162,16 @@ export class PublicacionesService {
 
     } else {
 
-      // Conservar el ordenamiento por fecha.
+      // 4. Ordenar por fecha.
       const direccion: 1 | -1 =
         orden === 'antiguas' ? 1 : -1;
 
       publicaciones = await this.publicacionModel
         .find(filtro)
-        .populate('autor', 'nombre apellido usuario fotoPerfil')
+        .populate(
+          'autor',
+          'nombre apellido usuario fotoPerfil'
+        )
         .sort({
           createdAt: direccion,
           _id: direccion
@@ -131,7 +181,10 @@ export class PublicacionesService {
         .exec();
     }
 
-    const total = await this.publicacionModel.countDocuments(filtro);
+    // 5. Contar las publicaciones que cumplen el filtro.
+    const total = await this.publicacionModel.countDocuments(
+      filtro
+    );
 
     return {
       publicaciones,
@@ -141,6 +194,7 @@ export class PublicacionesService {
       orden
     };
   }
+
 
   async darMeGusta(
     publicacionId: string,
@@ -248,9 +302,11 @@ export class PublicacionesService {
 
 
 
+  
   async eliminar(
     publicacionId: string,
-    usuarioId: string
+    usuarioId: string,
+    perfil: string
   ) {
 
     // 1. Validar los identificadores.
@@ -275,25 +331,44 @@ export class PublicacionesService {
       );
     }
 
-    // 3. Comprobar que el usuario sea el autor.
-    if (publicacion.autor.toString() !== usuarioId) {
+    // 3. Verificar los permisos.
+    const esAutor =
+      publicacion.autor.toString() === usuarioId;
+
+    const esAdministrador =
+      perfil === 'administrador';
+
+    if (!esAutor && !esAdministrador) {
       throw new ForbiddenException(
         'No tenés permiso para eliminar esta publicación'
       );
     }
 
-    // 4. Realizar la baja lógica.
-    const eliminada = await this.publicacionModel.findOneAndUpdate(
-      {
-        _id: publicacionId,
-        autor: new Types.ObjectId(usuarioId),
-        activa: true
-      },
-      {
-        $set: { activa: false }
-      },
-      { new: true }
-    );
+    // 4. Preparar el filtro de eliminación.
+    const filtroEliminacion: {
+      _id: Types.ObjectId;
+      activa: boolean;
+      autor?: Types.ObjectId;
+    } = {
+      _id: new Types.ObjectId(publicacionId),
+      activa: true
+    };
+
+    // Los usuarios comunes solo pueden eliminar lo propio.
+    if (!esAdministrador) {
+      filtroEliminacion.autor =
+        new Types.ObjectId(usuarioId);
+    }
+
+    // 5. Realizar la baja lógica.
+    const eliminada =
+      await this.publicacionModel.findOneAndUpdate(
+        filtroEliminacion,
+        {
+          $set: { activa: false }
+        },
+        { new: true }
+      );
 
     if (!eliminada) {
       throw new NotFoundException(
@@ -305,6 +380,7 @@ export class PublicacionesService {
       mensaje: 'Publicación eliminada correctamente'
     };
   }
+
 
   async listarMisUltimas(usuarioId: string) {
 
@@ -333,6 +409,29 @@ export class PublicacionesService {
       .exec();
 
     return publicaciones;
+  }
+
+  // Sprint 3: recuperar una publicación activa por su identificador.
+  async obtenerPorId(publicacionId: string) {
+    if (!Types.ObjectId.isValid(publicacionId)) {
+      throw new BadRequestException(
+        'El identificador de la publicación no es válido'
+      );
+    }
+
+    const publicacion = await this.publicacionModel
+      .findOne({
+        _id: new Types.ObjectId(publicacionId),
+        activa: true
+      })
+      .populate('autor', 'nombre apellido usuario fotoPerfil')
+      .exec();
+
+    if (!publicacion) {
+      throw new NotFoundException('No se encontró la publicación');
+    }
+
+    return publicacion;
   }
 
 }

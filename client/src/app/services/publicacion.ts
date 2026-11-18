@@ -70,6 +70,12 @@ export class PublicacionesService {
   }
 
 
+  obtenerPorId(publicacionId: string) {
+    return this.http.get<{ mensaje: string; publicacion: Publicacion }>(
+      `${this.apiUrl}/${publicacionId}`
+    );
+  }
+
   crear(datos: FormData) {
 
     const token = this.authService.obtenerToken();

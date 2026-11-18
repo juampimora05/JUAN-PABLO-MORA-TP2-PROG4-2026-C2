@@ -217,6 +217,7 @@
             [comentariosEnviando]="comentariosEnviando.has(publicacion._id)"
             [textoComentario]="textosComentarios[publicacion._id] ?? ''"
             [errorComentarios]="erroresComentarios[publicacion._id] ?? ''"
+            (verDetalleClick)="verDetalle(publicacion._id)"
             (meGustaClick)="alternarMeGusta(publicacion)"
             (solicitarEliminacionClick)="solicitarEliminacion(publicacion._id)"
             (confirmarEliminarClick)="eliminarPublicacion(publicacion._id)"

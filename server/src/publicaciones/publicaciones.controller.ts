@@ -90,6 +90,7 @@ export class PublicacionesController {
 
   
   
+  
   @Get()
   async listar(
     @Query('offset', new DefaultValuePipe(0), ParseIntPipe)
@@ -99,8 +100,13 @@ export class PublicacionesController {
     limit: number,
 
     @Query('orden')
-    orden: string = 'recientes'
+    orden: string = 'recientes',
+
+    @Query('usuarioId')
+    usuarioId?: string
   ) {
+
+    console.log('Usuario recibido en controller:', usuarioId);
 
     if (offset < 0) {
       throw new BadRequestException(
@@ -114,7 +120,6 @@ export class PublicacionesController {
       );
     }
 
-    
     if (
       orden !== 'recientes' &&
       orden !== 'antiguas' &&
@@ -125,11 +130,11 @@ export class PublicacionesController {
       );
     }
 
-
     const resultado = await this.publicacionesService.listar(
       offset,
       limit,
-      orden
+      orden,
+      usuarioId
     );
 
     return {
@@ -137,6 +142,7 @@ export class PublicacionesController {
       ...resultado
     };
   }
+
   
   @Post(':id/me-gusta')
   @UseGuards(JwtAuthGuard)
@@ -170,6 +176,7 @@ export class PublicacionesController {
   }
 
 
+  
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
   async eliminar(
@@ -178,12 +185,15 @@ export class PublicacionesController {
   ) {
 
     const usuarioId = request.usuarioActual!.id;
+    const perfil = request.usuarioActual!.perfil;
 
     return await this.publicacionesService.eliminar(
       publicacionId,
-      usuarioId
+      usuarioId,
+      perfil
     );
   }
+
 
   @Get('mis-ultimas')
   @UseGuards(JwtAuthGuard)
@@ -201,6 +211,20 @@ export class PublicacionesController {
     return {
       mensaje: 'Últimas publicaciones obtenidas correctamente',
       publicaciones
+    };
+  }
+
+  // Sprint 3: obtener el detalle de una publicación por ID.
+  // La ruta fija "mis-ultimas" debe declararse antes de esta ruta dinámica.
+  @Get(':id')
+  async obtenerPorId(@Param('id') publicacionId: string) {
+    const publicacion = await this.publicacionesService.obtenerPorId(
+      publicacionId
+    );
+
+    return {
+      mensaje: 'Publicación obtenida correctamente',
+      publicacion
     };
   }
 

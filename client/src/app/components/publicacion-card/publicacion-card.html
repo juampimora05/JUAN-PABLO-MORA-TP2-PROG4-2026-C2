@@ -35,7 +35,13 @@
 
             <div class="publicacion-contenido">
 
-              <h3>{{ publicacion.titulo }}</h3>
+              <h3>
+                <button type="button" class="enlace-titulo"
+                  (click)="verDetalleClick.emit()"
+                  [attr.aria-label]="'Ver publicación completa: ' + publicacion.titulo">
+                  {{ publicacion.titulo }}
+                </button>
+              </h3>
 
               <p>{{ publicacion.mensaje }}</p>
 
@@ -51,6 +57,11 @@
 
             
             <div class="publicacion-acciones">
+              <button type="button" class="btn-ver-detalle"
+                (click)="verDetalleClick.emit()">
+                <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                Ver publicación
+              </button>
 
               <button
                 type="button"

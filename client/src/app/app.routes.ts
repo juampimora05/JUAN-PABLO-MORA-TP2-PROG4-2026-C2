@@ -27,6 +27,13 @@ export const routes: Routes = [
         .then(m => m.Publicaciones)
   },
   {
+    path: 'publicacion/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/publicacion/publicacion')
+        .then(m => m.PublicacionDetalle)
+  },
+  {
     path: 'mi-perfil',
     canActivate: [authGuard],
     loadComponent: () =>

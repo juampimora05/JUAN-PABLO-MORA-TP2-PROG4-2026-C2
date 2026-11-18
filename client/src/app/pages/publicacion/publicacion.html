@@ -1,0 +1,49 @@
+<app-navbar></app-navbar>
+<main class="detalle-page">
+  <div class="detalle-contenedor">
+    <a routerLink="/publicaciones" class="volver">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      Volver al feed
+    </a>
+
+    <header class="detalle-encabezado">
+      <span class="detalle-etiqueta">PICALA / EN PRIMER PLANO</span>
+      <h1>Publicación</h1>
+      <p>Viví cada conversación de la comunidad futbolera.</p>
+    </header>
+
+    @if (cargando) {
+      <div class="estado" role="status">Cargando publicación...</div>
+    } @else if (error) {
+      <section class="estado" role="alert">
+        <p>{{ error }}</p>
+        <a routerLink="/publicaciones">Regresar a publicaciones</a>
+      </section>
+    } @else if (publicacion; as p) {
+      <app-publicacion-card
+        [publicacion]="p"
+        [leGusta]="leGusta"
+        [actualizandoMeGusta]="actualizandoMeGusta"
+        [esPropia]="esPropia"
+        [eliminando]="eliminando"
+        [confirmandoEliminacion]="confirmandoEliminacion"
+        [errorEliminacion]="errorEliminacion"
+        [comentariosAbiertos]="true"
+        [comentariosCargando]="comentariosCargando"
+        [comentariosCargados]="comentariosCargados"
+        [comentarios]="comentarios"
+        [comentariosEnviando]="comentariosEnviando"
+        [textoComentario]="textoComentario"
+        [errorComentarios]="errorComentarios"
+        (meGustaClick)="alternarMeGusta()"
+        (solicitarEliminacionClick)="confirmandoEliminacion = true"
+        (confirmarEliminarClick)="eliminarPublicacion()"
+        (cancelarEliminarClick)="confirmandoEliminacion = false; errorEliminacion = ''"
+        (comentariosClick)="cargarComentarios()"
+        (reintentarComentariosClick)="cargarComentarios()"
+        (enviarComentarioClick)="enviarComentario()"
+        (textoComentarioChange)="textoComentario = $event"
+      />
+    }
+  </div>
+</main>

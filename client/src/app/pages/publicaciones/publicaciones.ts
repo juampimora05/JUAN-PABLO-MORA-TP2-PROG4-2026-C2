@@ -84,6 +84,10 @@ export class Publicaciones implements OnInit {
 
 
 
+  verDetalle(publicacionId: string): void {
+    this.router.navigate(['/publicacion', publicacionId]);
+  }
+
   ngOnInit(): void {
     this.cargarPublicaciones();
   }

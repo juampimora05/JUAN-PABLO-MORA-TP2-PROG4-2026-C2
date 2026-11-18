@@ -26,6 +26,7 @@ export class PublicacionCard {
   @Input() textoComentario = '';
   @Input() errorComentarios = '';
 
+  @Output() verDetalleClick = new EventEmitter<void>();
   @Output() meGustaClick = new EventEmitter<void>();
   @Output() solicitarEliminacionClick = new EventEmitter<void>();
   @Output() confirmarEliminarClick = new EventEmitter<void>();

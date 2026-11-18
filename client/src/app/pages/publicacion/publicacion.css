@@ -1,0 +1,21 @@
+/* Picala — Noche de Estadio. Fondo CSS continuo, sin imagen repetida. */
+:host { display:block; min-height:100vh; }
+.detalle-page { position:relative; min-height:calc(100vh - 64px); padding:38px 18px 90px;
+ background:radial-gradient(ellipse at 20% 0%, rgba(46,99,198,.33), transparent 43%),
+ radial-gradient(ellipse at 86% 25%, rgba(95,50,167,.24), transparent 44%),
+ linear-gradient(160deg, #07132b, #0e1f42 54%, #0a1530); color:#eef5ff; }
+.detalle-page::before { content:''; position:absolute; inset:0; pointer-events:none;
+ background:repeating-linear-gradient(115deg, transparent 0 120px, rgba(110,182,242,.025) 121px 122px); }
+.detalle-contenedor { position:relative; max-width:920px; margin:0 auto; }
+.volver { display:inline-flex; align-items:center; gap:6px; margin-bottom:25px; padding:10px 12px;
+ text-decoration:none; color:#a4dff3; border:1px solid rgba(111,196,230,.25);
+ border-radius:10px; background:rgba(10,25,51,.6); font-weight:700; }
+.volver svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.volver:hover { background:rgba(28,68,103,.7); }
+.detalle-encabezado { margin:5px 0 28px; }
+.detalle-etiqueta { font-size:11px; letter-spacing:.14em; font-weight:800; color:#72ddb0; }
+.detalle-encabezado h1 { font-size:clamp(30px,5vw,48px); margin:8px 0; line-height:1.15; color:white; }
+.detalle-encabezado p { color:#b1c2df; margin:0; }
+.estado { padding:26px; background:#122443; border:1px solid rgba(157,188,245,.18); border-radius:18px; color:#ecf5ff; }
+.estado a { color:#7edbb4; }
+@media(max-width:600px) { .detalle-page {padding:22px 12px 60px;} }
