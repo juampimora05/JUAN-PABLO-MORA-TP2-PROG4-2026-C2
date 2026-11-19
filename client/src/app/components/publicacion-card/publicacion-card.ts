@@ -1,11 +1,17 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NombreCompletoPipe } from '../../pipes/nombre-completo.pipe';
+import { InicialNombrePipe } from '../../pipes/inicial-nombre.pipe';
+import { CantidadCompactaPipe } from '../../pipes/cantidad-compacta.pipe';
+import { ResaltarPropioDirective } from '../../directives/resaltar-propio.directive';
+import { AutoFocoDirective } from '../../directives/auto-foco.directive';
+import { ImagenRespaldoDirective } from '../../directives/imagen-respaldo.directive';
 import { Publicacion, Comentario } from '../../services/publicacion';
 
 @Component({
   selector: 'app-publicacion-card',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, NombreCompletoPipe, InicialNombrePipe, CantidadCompactaPipe, ResaltarPropioDirective, AutoFocoDirective, ImagenRespaldoDirective],
   templateUrl: './publicacion-card.html',
   styleUrl: './publicacion-card.css'
 })

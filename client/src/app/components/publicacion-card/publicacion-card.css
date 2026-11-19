@@ -138,3 +138,6 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .edicion-acciones { display:flex; flex-wrap:wrap; gap:.6rem; }
 .edicion-acciones button { background:#1c4365; color:#fff; border:1px solid #426487; border-radius:.55rem; padding:.55rem .85rem; cursor:pointer; }
 .edicion-acciones button:disabled { opacity:.55; cursor:not-allowed; }
+
+/* Directiva personalizada: comentario del usuario autenticado. */
+.comentario.comentario-propio { border-left: 3px solid #57d8ae; padding-left: .85rem; background: rgba(27, 160, 115, .065); }

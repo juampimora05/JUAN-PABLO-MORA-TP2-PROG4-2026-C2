@@ -9,9 +9,10 @@
                     [src]="publicacion.autor?.fotoPerfil"
                     alt="Foto de perfil"
                     class="avatar-imagen"
+                    appImagenRespaldo="Avatar de respaldo"
                   />
                 } @else {
-                  {{ (publicacion.autor?.nombre || '?').charAt(0) }}
+                  {{ publicacion.autor?.nombre | inicialNombre }}
                 }
 
               </div>
@@ -19,8 +20,7 @@
               <div class="autor-datos">
 
                 <strong>
-                  {{ publicacion.autor?.nombre || 'Usuario' }}
-                  {{ publicacion.autor?.apellido || 'no disponible' }}
+                  {{ publicacion.autor | nombreCompleto }}
                 </strong>
 
                 <span>
@@ -74,7 +74,7 @@
                 <svg class="icono-svg icono-corazon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
 
                 <span>
-                  {{ publicacion.meGusta.length }}
+                  {{ publicacion.meGusta.length | cantidadCompacta }}
                   Me gusta
                 </span>
 
@@ -127,11 +127,10 @@
                     track comentario._id
                   ) {
 
-                    <div class="comentario">
+                    <div class="comentario" [appResaltarPropio]="!!usuarioActualId && comentario.autor?._id === usuarioActualId">
 
                       <strong>
-                        {{ comentario.autor?.nombre || 'Usuario' }}
-                        {{ comentario.autor?.apellido || '' }}
+                        {{ comentario.autor | nombreCompleto }}
                       </strong>
 
                       <span class="comentario-fecha">
@@ -150,6 +149,7 @@
                             (ngModelChange)="textoEdicionComentarioChange.emit($event)"
                             maxlength="1000" rows="3" required
                             aria-label="Editar comentario"
+                            appAutoFoco
                           ></textarea>
                           @if (errorEdicionComentario) {
                             <p class="mensaje-error" role="alert">{{ errorEdicionComentario }}</p>
