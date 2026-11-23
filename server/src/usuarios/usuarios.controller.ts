@@ -3,7 +3,8 @@ import {
   UploadedFile, UseGuards, UseInterceptors
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { JwtAuthGuard, RequestAutenticado } from '../autenticacion/guards/jwt-auth.guard';
+import { JwtAuthGuard } from '../autenticacion/guards/jwt-auth.guard';
+import type { RequestAutenticado } from '../autenticacion/guards/jwt-auth.guard';
 import { AdministradorGuard } from './guards/administrador.guard';
 import { CrearUsuarioAdminDto } from './dto/crear-usuario-admin.dto';
 import { UsuariosService } from './usuarios.service';
