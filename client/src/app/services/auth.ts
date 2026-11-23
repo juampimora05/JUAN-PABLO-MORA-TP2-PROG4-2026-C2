@@ -54,7 +54,7 @@ export class AuthService {
 
   private temporizadorAviso: ReturnType<typeof setTimeout> | null = null;
   private temporizadorExpiracion: ReturnType<typeof setTimeout> | null = null;
-  private readonly anticipacionAvisoMs = 1 * 60 * 1000;
+  private readonly anticipacionAvisoMs = 5 * 60 * 1000;
 
 
   registrar(datos: FormData) {
@@ -144,6 +144,22 @@ export class AuthService {
   }
 
 
+  // Solo se usa para decidir qué controles mostrar en Angular.
+  // El permiso real de eliminación siempre lo verifica NestJS.
+  esAdministrador(): boolean {
+    if (!this.estaAutenticado()) return false;
+
+    const token = this.obtenerToken();
+    if (!token) return false;
+
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.perfil === 'administrador';
+    } catch {
+      return false;
+    }
+  }
+
   obtenerUsuarioId(): string | null {
 
     if (!this.estaAutenticado()) {
@@ -209,36 +225,39 @@ export class AuthService {
       return;
     }
 
-    const hastaAvisoMs = Math.max(
-      0,
-      vencimientoMs - this.anticipacionAvisoMs - Date.now()
-    );
     const hastaExpiracionMs = Math.max(0, vencimientoMs - Date.now());
 
-    this.temporizadorAviso = setTimeout(() => {
-      // Confirmar que sigue siendo el token que originó este temporizador.
-      if (this.obtenerToken() === token) {
-        this.mostrarAvisoRenovacion.set(true);
-      }
-    }, hastaAvisoMs);
+    // Un JWT correctamente emitido por Picala dura 15 minutos.
+    // Si el servidor devuelve un JWT de 5 minutos o menos, el cálculo anterior
+    // programaba el aviso a los 0 ms y el modal aparecía inmediatamente.
+    // No mostramos avisos para esos JWT anormalmente cortos: la expiración
+    // sigue funcionando y la duración debe corregirse en NestJS si ocurre.
+    const duracionTotalMs = this.leerDuracionTokenMs(token);
+    if (duracionTotalMs !== null && duracionTotalMs <= this.anticipacionAvisoMs) {
+      console.warn(
+        '[Picala] JWT con duración de',
+        Math.round(duracionTotalMs / 1000),
+        'segundos. Revisar expiresIn en el backend: debería ser 15m.'
+      );
+    } else {
+      const hastaAvisoMs = Math.max(
+        0,
+        vencimientoMs - this.anticipacionAvisoMs - Date.now()
+      );
+
+      this.temporizadorAviso = setTimeout(() => {
+        // Evitar que un temporizador viejo vuelva a abrir el modal.
+        if (this.obtenerToken() === token && this.estaAutenticado()) {
+          this.mostrarAvisoRenovacion.set(true);
+        }
+      }, hastaAvisoMs);
+    }
 
     this.temporizadorExpiracion = setTimeout(() => {
       if (this.obtenerToken() === token) {
         this.finalizarSesionPorVencimiento();
       }
     }, hastaExpiracionMs);
-
-    console.log('Monitor de sesión iniciado');
-
-    console.log(
-      'Segundos hasta mostrar el aviso:',
-      hastaAvisoMs / 1000
-    );
-
-    console.log(
-      'Segundos hasta cerrar sesión:',
-      hastaExpiracionMs / 1000
-    );
   }
 
   /** Extrae exp de la parte payload del JWT, en milisegundos. */
@@ -249,6 +268,22 @@ export class AuthService {
       const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
       const payload = JSON.parse(atob(base64));
       return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Duración total del JWT según iat y exp, sin verificar firma (solo UI). */
+  private leerDuracionTokenMs(token: string): number | null {
+    try {
+      const parte = token.split('.')[1];
+      if (!parte) return null;
+      const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64));
+      if (typeof payload.iat !== 'number' || typeof payload.exp !== 'number') {
+        return null;
+      }
+      return (payload.exp - payload.iat) * 1000;
     } catch {
       return null;
     }
@@ -281,6 +316,23 @@ export class AuthService {
           this.errorRenovacion.set('El servidor no devolvió un token válido.');
           return;
         }
+
+        // Renovar implica recibir un vencimiento posterior al del JWT anterior.
+        // Si no avanza, no reiniciamos el monitor con una sesión sin extender.
+        const vencimientoAnterior = tokenActual
+          ? this.leerExpiracionMs(tokenActual)
+          : null;
+        const vencimientoNuevo = this.leerExpiracionMs(respuesta.access_token);
+        if (
+          vencimientoNuevo === null ||
+          (vencimientoAnterior !== null && vencimientoNuevo <= vencimientoAnterior)
+        ) {
+          this.errorRenovacion.set(
+            'El servidor no extendió el vencimiento de la sesión. Revisá la configuración del JWT.'
+          );
+          return;
+        }
+
         this.guardarSesion(respuesta.access_token);
       },
       error: (error) => {

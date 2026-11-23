@@ -1,4 +1,3 @@
-
 <header class="navbar">
 
   <div class="navbar-contenido">
@@ -17,6 +16,10 @@
         Publicaciones
       </a>
 
+      @if (esAdministrador) {
+        <a routerLink="/dashboard/usuarios" routerLinkActive="activo">Administrar usuarios</a>
+      }
+
       <a
         routerLink="/mi-perfil"
         routerLinkActive="activo"
@@ -24,7 +27,7 @@
         Mi Perfil
       </a>
 
-      
+
       <button
         type="button"
         class="btn-cerrar-sesion"

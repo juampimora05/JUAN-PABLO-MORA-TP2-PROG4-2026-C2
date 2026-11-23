@@ -18,13 +18,17 @@ export class Navbar {
   private authService = inject(AuthService);
   private router = inject(Router);
 
+  get esAdministrador(): boolean {
+    return this.authService.esAdministrador();
+  }
+
   cerrarSesion(): void {
 
     // Eliminar el JWT guardado.
     this.authService.cerrarSesion();
 
-    // Volver a la ruta principal para mostrar la pantalla de carga antes del Login.
-    void this.router.navigateByUrl('/', { replaceUrl: true });
+    // Volver a la pantalla de Login.
+    this.router.navigate(['/login']);
 
   }
 

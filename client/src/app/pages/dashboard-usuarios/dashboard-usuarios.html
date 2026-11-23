@@ -1,0 +1,134 @@
+<app-navbar></app-navbar>
+<main class="dashboard-page">
+  <section class="dashboard-contenedor">
+    <header class="encabezado">
+      <div>
+        <span class="etiqueta">PICALA / CENTRO DE CONTROL</span>
+        <h1>Administración de usuarios</h1>
+        <p>Gestioná las cuentas de la comunidad futbolera desde un mismo lugar.</p>
+      </div>
+      <button type="button" class="btn-primario" (click)="abrirFormulario()">+ Nuevo usuario</button>
+    </header>
+
+    <div class="resumen" aria-label="Resumen de cuentas">
+      <article class="resumen-tarjeta"><span>Total de usuarios</span><strong>{{ usuarios.length }}</strong></article>
+      <article class="resumen-tarjeta"><span>Cuentas activas</span><strong>{{ activos }}</strong></article>
+      <article class="resumen-tarjeta"><span>Deshabilitadas</span><strong>{{ deshabilitados }}</strong></article>
+    </div>
+
+    @if (aviso) {
+      <div class="mensaje-exito" role="status">
+        <span>{{ aviso }}</span>
+        <button type="button" (click)="cerrarAviso()" aria-label="Cerrar aviso">×</button>
+      </div>
+    }
+    @if (error) { <div class="mensaje-error" role="alert">{{ error }}</div> }
+
+    <section class="panel">
+      <div class="panel-cabecera">
+        <div>
+          <h2>Usuarios registrados</h2>
+          <p>La baja es lógica: no se eliminan los documentos de MongoDB.</p>
+        </div>
+        <div class="panel-acciones">
+          <label class="buscador">
+            <span class="visualmente-oculto">Buscar usuarios</span>
+            <input type="search" placeholder="Buscar por nombre, correo o rol" [value]="filtro" (input)="setFiltro($event)" />
+          </label>
+          <button type="button" class="btn-secundario" (click)="cargarUsuarios()" [disabled]="cargando">Actualizar</button>
+        </div>
+      </div>
+
+      @if (cargando) {
+        <div class="estado" role="status">Cargando usuarios...</div>
+      } @else if (usuariosVisibles.length === 0) {
+        <div class="estado">No hay usuarios que coincidan con la búsqueda.</div>
+      } @else {
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+              @for (u of usuariosVisibles; track u.id) {
+                <tr>
+                  <td>
+                    <div class="identidad">
+                      @if (u.fotoPerfil) { <img [src]="u.fotoPerfil" [alt]="'Foto de ' + u.nombre" /> }
+                      @else { <span class="avatar">{{ u.nombre.charAt(0).toUpperCase() }}</span> }
+                      <div><strong>{{ u.nombre }} {{ u.apellido }}</strong><small>&#64;{{ u.usuario }}</small></div>
+                    </div>
+                  </td>
+                  <td class="correo">{{ u.correo }}</td>
+                  <td><span class="rol">{{ u.perfil }}</span></td>
+                  <td><span class="estado-cuenta" [class.deshabilitado]="!u.activo">{{ u.activo ? 'Activo' : 'Deshabilitado' }}</span></td>
+                  <td>
+                    @if (u.id === usuarioActualId) {
+                      <span class="cuenta-propia">Tu cuenta</span>
+                    } @else {
+                      <button type="button" class="btn-estado" [class.habilitar]="!u.activo" (click)="pedirCambio(u)" [disabled]="procesandoId !== null">
+                        {{ u.activo ? 'Deshabilitar' : 'Rehabilitar' }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    @if (formularioAbierto) {
+      <section class="panel formulario-panel" aria-labelledby="titulo-alta">
+        <div class="panel-cabecera">
+          <div><span class="etiqueta">ALTA ADMINISTRATIVA</span><h2 id="titulo-alta">Registrar nuevo usuario</h2></div>
+          <button type="button" class="btn-secundario" (click)="cerrarFormulario()" [disabled]="guardando">Cerrar</button>
+        </div>
+        <form [formGroup]="formulario" (ngSubmit)="crearUsuario()" novalidate>
+          <div class="campos">
+            <label>Nombre<input formControlName="nombre" type="text" autocomplete="off" /></label>
+            <label>Apellido<input formControlName="apellido" type="text" autocomplete="off" /></label>
+            <label>Correo electrónico<input formControlName="correo" type="email" autocomplete="off" /></label>
+            <label>Nombre de usuario<input formControlName="usuario" type="text" autocomplete="off" /></label>
+            <label>Contraseña<input formControlName="contrasena" type="password" autocomplete="new-password" /></label>
+            <label>Repetir contraseña<input formControlName="repetirContrasena" type="password" autocomplete="new-password" /></label>
+            <label>Fecha de nacimiento<input formControlName="fechaNacimiento" type="date" [max]="fechaMaxima" /></label>
+            <label>Fotografía (opcional, máximo 2 MB)<input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFoto($event)" /></label>
+            <label class="campo-ancho">Descripción<textarea formControlName="descripcion" rows="3"></textarea></label>
+          </div>
+          <fieldset>
+            <legend>Rol de la cuenta</legend>
+            <label><input type="radio" formControlName="perfil" value="usuario" /> Usuario</label>
+            <label><input type="radio" formControlName="perfil" value="administrador" /> Administrador</label>
+          </fieldset>
+          <p class="ayuda">La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.</p>
+          @if (formulario.touched && formulario.invalid) {
+            <p class="mensaje-error" role="alert">Revisá los datos obligatorios, la contraseña y su confirmación.</p>
+          }
+          @if (errorFoto) { <p class="mensaje-error" role="alert">{{ errorFoto }}</p> }
+          @if (errorFormulario) { <p class="mensaje-error" role="alert">{{ errorFormulario }}</p> }
+          <div class="form-acciones">
+            <button type="button" class="btn-secundario" (click)="cerrarFormulario()" [disabled]="guardando">Cancelar</button>
+            <button type="submit" class="btn-primario" [disabled]="guardando || !!errorFoto">{{ guardando ? 'Guardando...' : 'Crear usuario' }}</button>
+          </div>
+        </form>
+      </section>
+    }
+  </section>
+</main>
+
+@if (usuarioAConfirmar; as seleccionado) {
+  <div class="modal-fondo" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <span class="etiqueta">CONFIRMAR CAMBIO DE ESTADO</span>
+      <h2 id="modal-titulo">{{ seleccionado.activo ? 'Deshabilitar' : 'Rehabilitar' }} usuario</h2>
+      <p>¿Querés {{ seleccionado.activo ? 'deshabilitar' : 'rehabilitar' }} a <strong>{{ seleccionado.nombre }} {{ seleccionado.apellido }}</strong>?</p>
+      @if (seleccionado.activo) { <p>Esta cuenta no podrá iniciar sesión y perderá el acceso a los endpoints protegidos.</p> }
+      <div class="form-acciones">
+        <button type="button" class="btn-secundario" (click)="cancelarCambio()" [disabled]="procesandoId !== null">Cancelar</button>
+        <button type="button" class="btn-primario" (click)="confirmarCambio()" [disabled]="procesandoId !== null">
+          {{ procesandoId ? 'Procesando...' : 'Confirmar' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

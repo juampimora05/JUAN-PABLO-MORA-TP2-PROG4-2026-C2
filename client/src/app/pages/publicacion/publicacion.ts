@@ -129,6 +129,9 @@ export class PublicacionDetalle implements OnInit {
   }
 
   get esPropia(): boolean {
+    // Se utiliza para habilitar el botón Eliminar en PublicacionCard.
+    if (this.authService.esAdministrador()) return true;
+
     const id = this.authService.obtenerUsuarioId();
     return !!id && this.publicacion?.autor?._id === id;
   }

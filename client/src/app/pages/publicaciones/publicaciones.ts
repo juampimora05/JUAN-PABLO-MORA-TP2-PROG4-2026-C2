@@ -443,14 +443,12 @@ export class Publicaciones implements OnInit {
   }
 
   esMiPublicacion(publicacion: Publicacion): boolean {
+    // La tarjeta usa esta propiedad para mostrar la acción Eliminar.
+    // Un administrador también puede eliminar publicaciones ajenas.
+    if (this.authService.esAdministrador()) return true;
 
     const usuarioId = this.authService.obtenerUsuarioId();
-
-    if (!usuarioId || !publicacion.autor) {
-      return false;
-    }
-
-    return publicacion.autor._id === usuarioId;
+    return !!usuarioId && publicacion.autor?._id === usuarioId;
   }
 
 
