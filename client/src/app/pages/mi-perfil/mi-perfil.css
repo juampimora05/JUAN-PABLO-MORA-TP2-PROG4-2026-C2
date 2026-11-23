@@ -190,4 +190,19 @@
 }
 @media (prefers-reduced-motion: reduce) { .perfil-indicador { animation: none; } }
 
-.perfil-comentario-editado { font-size:.75rem; font-style:italic; color:#a2b5d5; }
+/* Edición de perfil: mantiene la identidad visual Noche de Estadio. */
+.perfil-editar-acciones { display: flex; justify-content: flex-end; margin: 0 0 18px; }
+.perfil-formulario-edicion { margin-bottom: 20px; padding: 24px; border-radius: 16px; border: 1px solid rgba(137,174,233,.24); background: #132341; color: #f2f7ff; }
+.perfil-formulario-edicion h2 { margin: 0 0 8px; color: #f2f7ff; }
+.perfil-formulario-edicion p { color: #bbcbeb; }
+.perfil-formulario-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 20px; }
+.perfil-formulario-grid label { display: flex; flex-direction: column; gap: 7px; color: #d8e7fa; font-size: 14px; font-weight: 600; }
+.perfil-formulario-grid input, .perfil-formulario-grid textarea { width: 100%; box-sizing: border-box; color: #f4f9ff; background: #091a35; border: 1px solid #3c618a; padding: 12px; border-radius: 9px; font: inherit; }
+.perfil-formulario-grid input:focus-visible, .perfil-formulario-grid textarea:focus-visible { outline: 2px solid #79e4b6; outline-offset: 1px; }
+.perfil-campo-ancho { grid-column: 1 / -1; }
+.perfil-formulario-acciones { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.perfil-formulario-edicion button:disabled { opacity: .55; cursor: not-allowed; }
+.perfil-aviso-exito { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 14px 18px; margin-bottom: 16px; background: #143a37; color: #b8ffdf; border: 1px solid #45b991; border-radius: 11px; }
+.perfil-aviso-exito button { background: transparent; border: 0; color: #b8ffdf; text-decoration: underline; cursor: pointer; }
+.perfil-error-edicion { color: #ffb8c7 !important; }
+@media (max-width: 650px) { .perfil-formulario-grid { grid-template-columns: 1fr; } .perfil-formulario-edicion { padding: 18px; } }

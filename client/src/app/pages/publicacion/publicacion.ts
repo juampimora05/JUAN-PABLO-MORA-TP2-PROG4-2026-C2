@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Navbar } from '../../components/navbar/navbar';
+import { AvisoExito } from '../../components/aviso-exito/aviso-exito';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
 import { AuthService } from '../../services/auth';
 import { Publicacion, Comentario, PublicacionesService } from '../../services/publicacion';
@@ -8,7 +9,7 @@ import { Publicacion, Comentario, PublicacionesService } from '../../services/pu
 @Component({
   selector: 'app-publicacion-detalle',
   standalone: true,
-  imports: [Navbar, PublicacionCard, RouterLink],
+  imports: [Navbar, PublicacionCard, RouterLink, AvisoExito],
   templateUrl: './publicacion.html',
   styleUrl: './publicacion.css'
 })
@@ -38,6 +39,7 @@ export class PublicacionDetalle implements OnInit {
   textoEdicionComentario = '';
   guardandoEdicionComentario = false;
   errorEdicionComentario = '';
+  avisoEdicionComentario = '';
 
   get usuarioActualId(): string { return this.authService.obtenerUsuarioId() ?? ''; }
 
@@ -70,6 +72,7 @@ export class PublicacionDetalle implements OnInit {
         this.comentarios = this.comentarios.map(c => c._id === comentarioId ? comentario : c);
         this.guardandoEdicionComentario = false;
         this.cancelarEdicionComentario();
+        this.avisoEdicionComentario = 'Comentario editado correctamente.';
         this.cdr.markForCheck();
       },
       error: (respuesta) => {

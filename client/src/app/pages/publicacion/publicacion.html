@@ -1,4 +1,5 @@
 <app-navbar></app-navbar>
+<app-aviso-exito [mensaje]="avisoEdicionComentario" (cerrar)="avisoEdicionComentario = ''" />
 <main class="detalle-page">
   <div class="detalle-contenedor">
     <a routerLink="/publicaciones" class="volver">

@@ -4,6 +4,7 @@ import {
   Controller,
   HttpCode,
   Post,
+  Put,
   UploadedFile,
   UseInterceptors,
   Get,
@@ -16,6 +17,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { AutenticacionService } from './autenticacion.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
+import { EditarPerfilDto } from './dto/editar-perfil.dto';
 
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { RequestAutenticado } from './guards/jwt-auth.guard';
@@ -87,6 +89,21 @@ export class AutenticacionController {
     return this.autenticacionService.refrescarToken(usuarioId);
   }
 
+
+  @Put('mi-perfil')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(FileInterceptor('fotoPerfil', {
+    limits: { fileSize: 2 * 1024 * 1024, files: 1 }
+  }))
+  async editarMiPerfil(
+    @Req() request: RequestAutenticado,
+    @Body() datos: EditarPerfilDto,
+    @UploadedFile() foto?: Express.Multer.File
+  ) {
+    const usuarioId = request.usuarioActual!.id;
+    const usuario = await this.autenticacionService.editarMiPerfil(usuarioId, datos, foto);
+    return { mensaje: 'Perfil actualizado correctamente', usuario };
+  }
 
   @Get('mi-perfil')
   @UseGuards(JwtAuthGuard)

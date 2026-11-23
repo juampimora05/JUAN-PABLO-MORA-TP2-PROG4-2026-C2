@@ -1,5 +1,6 @@
 
 <app-navbar></app-navbar>
+<app-aviso-exito [mensaje]="avisoEdicionComentario" (cerrar)="avisoEdicionComentario = ''" />
 
 <main class="publicaciones-page">
 
@@ -214,11 +215,6 @@
             [comentariosCargando]="comentariosCargando.has(publicacion._id)"
             [comentariosCargados]="comentariosPorPublicacion[publicacion._id] !== undefined"
             [comentarios]="comentariosPorPublicacion[publicacion._id] ?? []"
-            [usuarioActualId]="usuarioActualId"
-            [comentarioEnEdicionId]="comentarioPublicacionEnEdicionId === publicacion._id ? comentarioEnEdicionId : ''"
-            [textoEdicionComentario]="textoEdicionComentario"
-            [guardandoEdicionComentario]="guardandoEdicionComentario"
-            [errorEdicionComentario]="errorEdicionComentario"
             [hayMasComentarios]="hayMasComentariosPorPublicacion[publicacion._id] ?? false"
             [cargandoMasComentarios]="cargandoMasComentarios.has(publicacion._id)"
             [comentariosEnviando]="comentariosEnviando.has(publicacion._id)"
@@ -234,10 +230,6 @@
             (enviarComentarioClick)="enviarComentario(publicacion._id)"
             (cargarMasComentariosClick)="cargarMasComentarios(publicacion._id)"
             (textoComentarioChange)="textosComentarios[publicacion._id] = $event"
-            (iniciarEdicionComentarioClick)="iniciarEdicionComentario(publicacion._id, $event)"
-            (cancelarEdicionComentarioClick)="cancelarEdicionComentario()"
-            (guardarEdicionComentarioClick)="guardarEdicionComentario()"
-            (textoEdicionComentarioChange)="textoEdicionComentario = $event"
           />
 
         } @empty {

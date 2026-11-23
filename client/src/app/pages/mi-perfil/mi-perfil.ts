@@ -6,6 +6,8 @@ import {
 } from '@angular/core';
 
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { PerfilEdicionService } from '../../services/perfil-edicion';
 import { Router } from '@angular/router';
 
 import { Navbar } from '../../components/navbar/navbar';
@@ -25,7 +27,7 @@ import {
 
 @Component({
   selector: 'app-mi-perfil',
-  imports: [Navbar, DatePipe],
+  imports: [Navbar, DatePipe, FormsModule],
   templateUrl: './mi-perfil.html',
   styleUrl: './mi-perfil.css'
 })
@@ -35,6 +37,7 @@ export class MiPerfil implements OnInit {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private publicacionesService = inject(PublicacionesService);
+  private perfilEdicionService = inject(PerfilEdicionService);
 
   misPublicaciones: Publicacion[] = [];
 
@@ -46,6 +49,94 @@ export class MiPerfil implements OnInit {
 
   cargando = false;
   error = '';
+
+  editandoPerfil = false;
+  guardandoPerfil = false;
+  exitoPerfil = '';
+  errorEdicionPerfil = '';
+  formularioPerfil = {
+    nombre: '', apellido: '', correo: '', usuario: '',
+    fechaNacimiento: '', descripcion: ''
+  };
+  nuevaFoto: File | null = null;
+
+  abrirEdicionPerfil(): void {
+    if (!this.usuario) return;
+    this.formularioPerfil = {
+      nombre: this.usuario.nombre,
+      apellido: this.usuario.apellido,
+      correo: this.usuario.correo,
+      usuario: this.usuario.usuario,
+      fechaNacimiento: this.usuario.fechaNacimiento?.slice(0, 10) ?? '',
+      descripcion: this.usuario.descripcion ?? ''
+    };
+    this.nuevaFoto = null;
+    this.errorEdicionPerfil = '';
+    this.exitoPerfil = '';
+    this.editandoPerfil = true;
+  }
+
+  cancelarEdicionPerfil(): void {
+    if (this.guardandoPerfil) return;
+    this.editandoPerfil = false;
+    this.nuevaFoto = null;
+    this.errorEdicionPerfil = '';
+  }
+
+  seleccionarFotoPerfil(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const foto = entrada.files?.[0] ?? null;
+    if (!foto) { this.nuevaFoto = null; return; }
+    const permitidos = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!permitidos.includes(foto.type) || foto.size > 2 * 1024 * 1024) {
+      this.errorEdicionPerfil = 'Elegí una imagen JPG, PNG o WebP de hasta 2 MB.';
+      entrada.value = '';
+      this.nuevaFoto = null;
+      return;
+    }
+    this.errorEdicionPerfil = '';
+    this.nuevaFoto = foto;
+  }
+
+  guardarPerfil(): void {
+    if (this.guardandoPerfil || !this.usuario) return;
+    const f = this.formularioPerfil;
+    if (!f.nombre.trim() || !f.apellido.trim() || !f.correo.trim() ||
+        !f.usuario.trim() || !f.fechaNacimiento) {
+      this.errorEdicionPerfil = 'Completá los campos obligatorios.';
+      return;
+    }
+    const datos = new FormData();
+    datos.append('nombre', f.nombre.trim());
+    datos.append('apellido', f.apellido.trim());
+    datos.append('correo', f.correo.trim());
+    datos.append('usuario', f.usuario.trim());
+    datos.append('fechaNacimiento', f.fechaNacimiento);
+    datos.append('descripcion', f.descripcion.trim());
+    if (this.nuevaFoto) datos.append('fotoPerfil', this.nuevaFoto);
+
+    this.guardandoPerfil = true;
+    this.errorEdicionPerfil = '';
+    this.perfilEdicionService.actualizar(datos).subscribe({
+      next: ({ usuario }) => {
+        this.usuario = usuario;
+        this.editandoPerfil = false;
+        this.nuevaFoto = null;
+        this.guardandoPerfil = false;
+        this.exitoPerfil = 'Tu perfil se actualizó correctamente.';
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        this.guardandoPerfil = false;
+        this.errorEdicionPerfil = error.status === 409
+          ? 'El correo o el nombre de usuario ya está en uso.'
+          : (typeof error.error?.message === 'string'
+            ? error.error.message
+            : 'No se pudo actualizar el perfil. Intentá nuevamente.');
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   comentariosPorPublicacion: Record<string, Comentario[]> = {};
   erroresComentarios: Record<string, string> = {};

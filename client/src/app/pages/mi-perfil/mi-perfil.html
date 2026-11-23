@@ -19,6 +19,42 @@
       </div>
     } @else if (usuario) {
 
+      @if (exitoPerfil) {
+        <div class="perfil-aviso-exito" role="status" aria-live="polite">
+          <span>{{ exitoPerfil }}</span>
+          <button type="button" (click)="exitoPerfil = ''" aria-label="Cerrar aviso">Cerrar</button>
+        </div>
+      }
+      <div class="perfil-editar-acciones">
+        @if (!editandoPerfil) {
+          <button class="perfil-boton" type="button" (click)="abrirEdicionPerfil()">Editar mi perfil</button>
+        }
+      </div>
+      @if (editandoPerfil) {
+        <form class="perfil-formulario-edicion" (ngSubmit)="guardarPerfil()" #formPerfil="ngForm">
+          <h2>Editar mi perfil</h2>
+          <p>Actualizá tu información. Tu rol y los permisos de tu cuenta no pueden cambiarse desde acá.</p>
+          <div class="perfil-formulario-grid">
+            <label>Nombre <input name="nombre" [(ngModel)]="formularioPerfil.nombre" required maxlength="80" /></label>
+            <label>Apellido <input name="apellido" [(ngModel)]="formularioPerfil.apellido" required maxlength="80" /></label>
+            <label>Correo electrónico <input name="correo" type="email" [(ngModel)]="formularioPerfil.correo" required email /></label>
+            <label>Nombre de usuario <input name="usuario" [(ngModel)]="formularioPerfil.usuario" required maxlength="50" /></label>
+            <label>Fecha de nacimiento <input name="fechaNacimiento" type="date" [(ngModel)]="formularioPerfil.fechaNacimiento" required /></label>
+            <label class="perfil-campo-ancho">Descripción <textarea name="descripcion" [(ngModel)]="formularioPerfil.descripcion" rows="4" maxlength="500"></textarea></label>
+            <label class="perfil-campo-ancho">Nueva foto de perfil (opcional)
+              <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFotoPerfil($event)" />
+            </label>
+          </div>
+          @if (errorEdicionPerfil) { <p class="perfil-error-edicion" role="alert">{{ errorEdicionPerfil }}</p> }
+          <div class="perfil-formulario-acciones">
+            <button type="button" class="perfil-boton perfil-boton--secundario" (click)="cancelarEdicionPerfil()" [disabled]="guardandoPerfil">Cancelar</button>
+            <button type="submit" class="perfil-boton" [disabled]="guardandoPerfil || formPerfil.invalid">
+              {{ guardandoPerfil ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+      }
+
       <section class="perfil-card" aria-label="Información del perfil">
         <!-- Portada independiente: no lleva información personal encima. -->
         <div class="perfil-portada" aria-hidden="true">
@@ -135,9 +171,6 @@
                         <span>{{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
                       </div>
                       <p>{{ comentario.contenido }}</p>
-                      @if (comentario.modificado) {
-                        <span class="perfil-comentario-editado">Editado</span>
-                      }
                     </div>
                   } @empty {
                     <p class="sin-comentarios">Esta publicación todavía no tiene comentarios.</p>

@@ -12,6 +12,7 @@ import { UsuariosService } from '../usuarios/usuarios.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
+import { EditarPerfilDto } from './dto/editar-perfil.dto';
 import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
@@ -142,8 +143,6 @@ export class AutenticacionService {
   
   async login(datos: LoginDto) {
 
-    console.log('ENTRÓ AL LOGIN DEL BACKEND LOCAL');
-
     // 1. Buscar por correo o nombre de usuario.
     const usuario = await this.usuariosService.buscarParaLogin(
       datos.usuario
@@ -181,10 +180,6 @@ export class AutenticacionService {
       sub: usuario.id,
       perfil: usuario.perfil
     });
-
-    const datosToken = this.jwtService.decode(token);
-
-    console.log('JWT generado por NestJS:', datosToken);
 
     // 6. Devolver el token y los datos públicos.
     return {
@@ -226,6 +221,69 @@ export class AutenticacionService {
     };
   }
 
+
+  async editarMiPerfil(usuarioId: string, datos: EditarPerfilDto, foto?: Express.Multer.File) {
+    const actual = await this.usuariosService.buscarPorId(usuarioId);
+    if (!actual || !actual.activo) {
+      throw new NotFoundException('No se encontró el usuario activo');
+    }
+
+    const nombre = datos.nombre.trim();
+    const apellido = datos.apellido.trim();
+    const correo = datos.correo.trim().toLowerCase();
+    const nombreUsuario = datos.usuario.trim().toLowerCase();
+    const descripcion = datos.descripcion.trim();
+    const fechaNacimiento = new Date(datos.fechaNacimiento);
+
+    if (!nombre || !apellido || !correo || !nombreUsuario ||
+        Number.isNaN(fechaNacimiento.getTime()) || fechaNacimiento > new Date()) {
+      throw new BadRequestException('Revisá los datos del perfil y la fecha de nacimiento');
+    }
+
+    if (correo !== actual.correo) {
+      const existente = await this.usuariosService.buscarPorCorreo(correo);
+      if (existente && existente.id !== actual.id) {
+        throw new ConflictException('Ese correo ya está registrado');
+      }
+    }
+    if (nombreUsuario !== actual.usuario) {
+      const existente = await this.usuariosService.buscarPorUsuario(nombreUsuario);
+      if (existente && existente.id !== actual.id) {
+        throw new ConflictException('Ese nombre de usuario ya existe');
+      }
+    }
+
+    let fotoNueva: { url: string; publicId: string } | null = null;
+    if (foto) {
+      fotoNueva = await this.cloudinaryService.subirImagen(foto);
+    }
+
+    const fotoAnteriorPublicId = actual.fotoPublicId;
+    try {
+      actual.nombre = nombre;
+      actual.apellido = apellido;
+      actual.correo = correo;
+      actual.usuario = nombreUsuario;
+      actual.fechaNacimiento = fechaNacimiento;
+      actual.descripcion = descripcion;
+      if (fotoNueva) {
+        actual.fotoPerfil = fotoNueva.url;
+        actual.fotoPublicId = fotoNueva.publicId;
+      }
+      await actual.save();
+    } catch (error: unknown) {
+      if (fotoNueva) await this.cloudinaryService.eliminarImagen(fotoNueva.publicId);
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
+        throw new ConflictException('El correo o el nombre de usuario ya está registrado');
+      }
+      throw error;
+    }
+    if (fotoNueva && fotoAnteriorPublicId) {
+      await this.cloudinaryService.eliminarImagen(fotoAnteriorPublicId);
+    }
+    // Devuelve el perfil sin exponer contrasena ni el publicId de Cloudinary.
+    return this.obtenerMiPerfil(usuarioId);
+  }
 
   async obtenerMiPerfil(usuarioId: string) {
 

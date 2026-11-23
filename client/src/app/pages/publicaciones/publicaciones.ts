@@ -5,6 +5,7 @@ import { DatePipe } from '@angular/common';
 
 import { Router } from '@angular/router';
 import { Navbar } from '../../components/navbar/navbar';
+import { AvisoExito } from '../../components/aviso-exito/aviso-exito';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
 
 import {
@@ -15,7 +16,7 @@ import {
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [Navbar, DatePipe, FormsModule, PublicacionCard],
+  imports: [Navbar, DatePipe, FormsModule, PublicacionCard, AvisoExito],
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.css'
 })
@@ -94,6 +95,7 @@ export class Publicaciones implements OnInit {
   textoEdicionComentario = '';
   guardandoEdicionComentario = false;
   errorEdicionComentario = '';
+  avisoEdicionComentario = '';
 
   get usuarioActualId(): string { return this.authService.obtenerUsuarioId() ?? ''; }
 
@@ -132,6 +134,7 @@ export class Publicaciones implements OnInit {
           );
         this.guardandoEdicionComentario = false;
         this.cancelarEdicionComentario();
+        this.avisoEdicionComentario = 'Comentario editado correctamente.';
         this.cdr.markForCheck();
       },
       error: (error) => {
