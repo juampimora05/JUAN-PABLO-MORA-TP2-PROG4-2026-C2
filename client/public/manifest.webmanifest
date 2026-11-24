@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Picala - Comunidad Futbolera",
+  "short_name": "Picala",
+  "description": "Red social de la comunidad futbolera",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#081d31",
+  "theme_color": "#0a754f",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "icons/picala-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/picala-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
