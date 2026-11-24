@@ -1,0 +1,115 @@
+<app-navbar></app-navbar>
+<main class="estadisticas-page">
+  <div class="contenedor">
+    <header class="encabezado">
+      <span class="etiqueta">PICALA / ADMINISTRACIÓN</span>
+      <h1>Estadísticas de la comunidad</h1>
+      <p>Actividad de publicaciones y comentarios. Solo para administradores.</p>
+    </header>
+
+    <section class="panel filtros" aria-label="Filtrar por período">
+      <div>
+        <h2>Elegí un período</h2>
+        <p>Las tres estadísticas se actualizan con las mismas fechas.</p>
+      </div>
+      <form (ngSubmit)="consultar()">
+        <label for="desde">Desde
+          <input id="desde" type="date" name="desde" [(ngModel)]="desde" [max]="fechaMaxima" required>
+        </label>
+        <label for="hasta">Hasta
+          <input id="hasta" type="date" name="hasta" [(ngModel)]="hasta" [max]="fechaMaxima" required>
+        </label>
+        <button type="submit" [disabled]="cargando">{{ cargando ? 'Consultando...' : 'Aplicar fechas' }}</button>
+      </form>
+    </section>
+
+    @if (error) {
+      <div class="mensaje-error" role="alert">{{ error }}</div>
+    }
+    @if (cargando) {
+      <div class="cargando" role="status">Cargando estadísticas...</div>
+    }
+    @if (rangoAplicado) {
+      <div class="subtitulo-periodo">Período aplicado: <strong>{{ rangoAplicado }}</strong></div>
+      <div class="resumen">
+        <article class="resumen-card"><span>Publicaciones activas creadas</span><strong>{{ totalPublicaciones }}</strong></article>
+        <article class="resumen-card"><span>Comentarios activos creados</span><strong>{{ totalComentarios }}</strong></article>
+        <article class="resumen-card"><span>Usuarios que publicaron</span><strong>{{ publicaciones.length }}</strong></article>
+      </div>
+
+      <section class="panel" aria-labelledby="titulo-publicaciones">
+        <div class="panel-head"><span class="numero">01</span><div><h2 id="titulo-publicaciones">Publicaciones por usuario</h2><p>Gráfico de barras horizontales.</p></div></div>
+        @if (publicaciones.length === 0) {
+          <p class="sin-datos">No hay publicaciones en este período.</p>
+        } @else {
+          <div class="barras">
+            @for (fila of publicaciones; track fila.usuarioId) {
+              <div class="fila-barra">
+                <div class="nombre-barra" [title]="fila.nombre">{{ fila.nombre }}</div>
+                <div class="pista-barra"><div class="relleno-barra" [style.width.%]="anchoBarra(fila.cantidad)"></div></div>
+                <strong>{{ fila.cantidad }}</strong>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="panel" aria-labelledby="titulo-diarios">
+        <div class="panel-head"><span class="numero">02</span><div><h2 id="titulo-diarios">Comentarios por día</h2><p>Gráfico de líneas; incluye los días con cero comentarios.</p></div></div>
+        @if (totalComentarios === 0) {
+          <p class="sin-datos">No hay comentarios en este período.</p>
+        } @else {
+          <div class="grafico-linea">
+            <svg viewBox="0 0 600 205" role="img" aria-label="Gráfico de comentarios por día">
+              <line x1="30" y1="165" x2="570" y2="165" stroke="#5c7390" stroke-width="1"/>
+              <line x1="30" y1="25" x2="30" y2="165" stroke="#5c7390" stroke-width="1"/>
+              <line x1="30" y1="95" x2="570" y2="95" stroke="#34506a" stroke-dasharray="5 5"/>
+              <polyline [attr.points]="puntosLinea" fill="none" stroke="#5fe0ac" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+              <text x="26" y="19" fill="#bed0df" text-anchor="end" font-size="12">{{ maxComentariosDia }}</text>
+              <text x="26" y="168" fill="#bed0df" text-anchor="end" font-size="12">0</text>
+              <text x="30" y="190" fill="#bed0df" text-anchor="start" font-size="12">{{ primerDia }}</text>
+              <text x="570" y="190" fill="#bed0df" text-anchor="end" font-size="12">{{ ultimoDia }}</text>
+            </svg>
+          </div>
+          <details class="detalle-datos"><summary>Ver cantidades por día</summary>
+            <div class="dias-datos">
+              @for (dia of diasDelPeriodo; track dia.fecha) {
+                <span>{{ dia.fecha }}: <strong>{{ dia.cantidad }}</strong></span>
+              }
+            </div>
+          </details>
+        }
+      </section>
+
+      <section class="panel" aria-labelledby="titulo-por-publicacion">
+        <div class="panel-head"><span class="numero">03</span><div><h2 id="titulo-por-publicacion">Comentarios por publicación</h2><p>Gráfico circular y desglose de todas las publicaciones.</p></div></div>
+        @if (comentariosPublicacion.length === 0) {
+          <p class="sin-datos">No hay comentarios en publicaciones en este período.</p>
+        } @else {
+          <div class="circular-layout">
+            <div class="circular" [style.background]="graficoCircular" role="img" aria-label="Distribución de comentarios por publicación">
+              <div class="centro-circular"><strong>{{ totalComentarios }}</strong><span>comentarios</span></div>
+            </div>
+            <div class="leyenda">
+              @for (segmento of segmentos; track segmento.nombre + $index) {
+                <div class="fila-leyenda">
+                  <span class="muestra-color" [style.background]="segmento.color"></span>
+                  <span class="texto-leyenda" [title]="segmento.nombre">{{ segmento.nombre }}</span>
+                  <strong>{{ segmento.cantidad }} ({{ segmento.porcentaje.toFixed(1) }}%)</strong>
+                </div>
+              }
+            </div>
+          </div>
+          <details class="detalle-datos"><summary>Ver todas las publicaciones ({{ comentariosPublicacion.length }})</summary>
+            <div class="lista-publicaciones">
+              @for (fila of comentariosPublicacion; track fila.publicacionId) {
+                <div><span>{{ fila.titulo }}</span><strong>{{ fila.cantidad }}</strong></div>
+              }
+            </div>
+          </details>
+        }
+      </section>
+      <p class="nota">Se contabilizan publicaciones y comentarios activos según su fecha de creación (UTC). Editar un comentario no cambia su fecha de creación. La baja lógica excluye documentos inactivos.</p>
+    }
+  </div>
+</main>

@@ -10,6 +10,7 @@ import { AutenticacionModule } from './autenticacion/autenticacion.module';
 import { PublicacionesModule } from './publicaciones/publicaciones.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ComentariosModule } from './comentarios/comentarios.module';
+import { EstadisticasModule } from './estadisticas/estadisticas.module';
 
 
 @Module({
