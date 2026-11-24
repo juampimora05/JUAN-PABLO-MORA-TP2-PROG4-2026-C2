@@ -36,7 +36,8 @@ import { EstadisticasModule } from './estadisticas/estadisticas.module';
     AutenticacionModule,
     PublicacionesModule,
     CloudinaryModule,
-    ComentariosModule
+    ComentariosModule,
+    EstadisticasModule
   ],
   controllers: [AppController],
   providers: [AppService]
