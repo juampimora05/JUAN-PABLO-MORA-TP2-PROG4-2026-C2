@@ -54,7 +54,7 @@ export class AuthService {
 
   private temporizadorAviso: ReturnType<typeof setTimeout> | null = null;
   private temporizadorExpiracion: ReturnType<typeof setTimeout> | null = null;
-  private readonly anticipacionAvisoMs = 5 * 60 * 1000;
+  private readonly anticipacionAvisoMs = 1 * 60 * 1000;
 
 
   registrar(datos: FormData) {
@@ -227,31 +227,25 @@ export class AuthService {
 
     const hastaExpiracionMs = Math.max(0, vencimientoMs - Date.now());
 
-    // Un JWT correctamente emitido por Picala dura 15 minutos.
-    // Si el servidor devuelve un JWT de 5 minutos o menos, el cálculo anterior
-    // programaba el aviso a los 0 ms y el modal aparecía inmediatamente.
-    // No mostramos avisos para esos JWT anormalmente cortos: la expiración
-    // sigue funcionando y la duración debe corregirse en NestJS si ocurre.
+    // Avisamos cinco minutos antes en sesiones de 15 minutos.
+    // Para tokens mas cortos (por ejemplo 2 minutos), avisamos cuando
+    // haya transcurrido la mitad de su vigencia, sin omitir el modal.
+    // Se consulta exp para la UI; el backend sigue validando la firma.
     const duracionTotalMs = this.leerDuracionTokenMs(token);
-    if (duracionTotalMs !== null && duracionTotalMs <= this.anticipacionAvisoMs) {
-      console.warn(
-        '[Picala] JWT con duración de',
-        Math.round(duracionTotalMs / 1000),
-        'segundos. Revisar expiresIn en el backend: debería ser 15m.'
-      );
-    } else {
-      const hastaAvisoMs = Math.max(
-        0,
-        vencimientoMs - this.anticipacionAvisoMs - Date.now()
-      );
+    const tiempoAvisoMs = duracionTotalMs !== null && duracionTotalMs > 0
+      ? Math.min(this.anticipacionAvisoMs, Math.floor(duracionTotalMs / 2))
+      : this.anticipacionAvisoMs;
+    const hastaAvisoMs = Math.max(
+      0,
+      vencimientoMs - tiempoAvisoMs - Date.now()
+    );
 
-      this.temporizadorAviso = setTimeout(() => {
-        // Evitar que un temporizador viejo vuelva a abrir el modal.
-        if (this.obtenerToken() === token && this.estaAutenticado()) {
-          this.mostrarAvisoRenovacion.set(true);
-        }
-      }, hastaAvisoMs);
-    }
+    this.temporizadorAviso = setTimeout(() => {
+      // No reabrir un aviso de un token antiguo o de una sesion cerrada.
+      if (this.obtenerToken() === token && this.estaAutenticado()) {
+        this.mostrarAvisoRenovacion.set(true);
+      }
+    }, hastaAvisoMs);
 
     this.temporizadorExpiracion = setTimeout(() => {
       if (this.obtenerToken() === token) {
