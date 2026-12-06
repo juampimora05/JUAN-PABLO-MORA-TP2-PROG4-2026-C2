@@ -20,6 +20,7 @@ import{
 import { PublicacionesService } from './publicaciones.service';
 
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
+import { CompartirPublicacionDto } from './dto/compartir-publicacion.dto';
 
 import { JwtAuthGuard } from '../autenticacion/guards/jwt-auth.guard';
 
@@ -118,13 +119,18 @@ export class PublicacionesController {
       );
     }
 
-    if (
-      orden !== 'recientes' &&
-      orden !== 'antiguas' &&
-      orden !== 'mas-gustados'
-    ) {
+    // Sprint 6: se suman los órdenes por guardados y por compartidos.
+    const ordenesValidos = [
+      'recientes',
+      'antiguas',
+      'mas-gustados',
+      'mas-guardados',
+      'mas-compartidos'
+    ];
+
+    if (!ordenesValidos.includes(orden)) {
       throw new BadRequestException(
-        'El orden debe ser recientes, antiguas o mas-gustados'
+        'El orden debe ser recientes, antiguas, mas-gustados, mas-guardados o mas-compartidos'
       );
     }
 
@@ -211,6 +217,85 @@ export class PublicacionesController {
       publicaciones
     };
   }
+
+  // Sprint 6: publicaciones guardadas por el usuario del token.
+  @Get('guardadas')
+  @UseGuards(JwtAuthGuard)
+  async listarGuardadas(@Req() request: RequestAutenticado) {
+
+    const publicaciones = await this.publicacionesService.listarGuardadas(
+      request.usuarioActual!.id
+    );
+
+    return {
+      mensaje: 'Publicaciones guardadas obtenidas correctamente',
+      publicaciones
+    };
+  }
+
+
+  // Sprint 6: publicaciones que le compartieron al usuario del token, con quién las compartió.
+  @Get('compartidas-conmigo')
+  @UseGuards(JwtAuthGuard)
+  async listarCompartidasConmigo(@Req() request: RequestAutenticado) {
+
+    const compartidas = await this.publicacionesService.listarCompartidasConmigo(
+      request.usuarioActual!.id
+    );
+
+    return {
+      mensaje: 'Publicaciones compartidas obtenidas correctamente',
+      compartidas
+    };
+  }
+
+
+  // Sprint 6: guardar una publicación (201, se crea la relación usuario-publicación).
+  @Post(':id/guardar')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.CREATED)
+  async guardar(
+    @Param('id') publicacionId: string,
+    @Req() request: RequestAutenticado
+  ) {
+    return this.publicacionesService.guardar(
+      publicacionId,
+      request.usuarioActual!.id
+    );
+  }
+
+
+  // Sprint 6: quitar de guardados por POST, como pide la consigna (200, no se crea nada).
+  @Post(':id/quitar-guardado')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async quitarGuardado(
+    @Param('id') publicacionId: string,
+    @Req() request: RequestAutenticado
+  ) {
+    return this.publicacionesService.quitarGuardado(
+      publicacionId,
+      request.usuarioActual!.id
+    );
+  }
+
+
+  // Sprint 6: compartir una publicación con otro usuario (receptor en el body).
+  @Post(':id/compartir')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.CREATED)
+  async compartir(
+    @Param('id') publicacionId: string,
+    @Body() datos: CompartirPublicacionDto,
+    @Req() request: RequestAutenticado
+  ) {
+    return this.publicacionesService.compartir(
+      publicacionId,
+      request.usuarioActual!.id,
+      datos.receptorId
+    );
+  }
+
 
   // Sprint 3: obtener el detalle de una publicación por ID.
   // La ruta fija "mis-ultimas" debe declararse antes de esta ruta dinámica.

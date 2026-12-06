@@ -42,6 +42,17 @@ export class Publicacion {
   })
   meGusta: Types.ObjectId[];
 
+  // Sprint 6: usuarios que guardaron la publicación.
+  @Prop({
+    type: [{ type: SchemaTypes.ObjectId, ref: Usuario.name }],
+    default: []
+  })
+  guardadoPor: Types.ObjectId[];
+
+  // Sprint 6: cantidad de veces que se compartió (para ordenar sin recorrer otra colección).
+  @Prop({ default: 0 })
+  cantidadCompartidos: number;
+
   @Prop({ default: true })
   activa: boolean;
 

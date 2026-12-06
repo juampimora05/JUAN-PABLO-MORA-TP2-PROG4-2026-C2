@@ -68,7 +68,7 @@ export class Publicaciones implements OnInit {
   errorEliminacion = '';
 
 
-  ordenSeleccionado: 'recientes' | 'antiguas' | 'mas-gustados' = 'recientes';
+  ordenSeleccionado: 'recientes' | 'antiguas' | 'mas-gustados' | 'mas-guardados' | 'mas-compartidos' = 'recientes';
 
   // Sprint 5: scroll infinito en lugar de paginación tradicional.
   readonly publicacionesPorBloque = 10;

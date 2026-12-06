@@ -1,0 +1,42 @@
+<app-navbar></app-navbar>
+<app-aviso-exito [mensaje]="aviso" (cerrar)="aviso = ''" />
+
+<main class="detalle-page">
+  <div class="detalle-contenedor">
+
+    <header class="detalle-encabezado">
+      <span class="detalle-etiqueta">PICALA / TU COLECCIÓN</span>
+      <h1>Guardados</h1>
+      <p>Las publicaciones que guardaste para volver a ver cuando quieras.</p>
+    </header>
+
+    @if (cargando) {
+      <div class="estado" role="status">Cargando tus guardados...</div>
+    } @else if (error) {
+      <section class="estado" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="boton-reintentar" (click)="cargar()">Reintentar</button>
+      </section>
+    } @else {
+      <div class="lista-publicaciones">
+        @for (publicacion of publicaciones; track publicacion._id) {
+          <!-- Los comentarios se ven en el detalle, por eso el botón lleva a esa pantalla. -->
+          <app-publicacion-card
+            [publicacion]="publicacion"
+            [leGusta]="leGusta(publicacion)"
+            [actualizandoMeGusta]="actualizandoMeGusta.has(publicacion._id)"
+            (verDetalleClick)="verDetalle(publicacion._id)"
+            (comentariosClick)="verDetalle(publicacion._id)"
+            (meGustaClick)="alternarMeGusta(publicacion)"
+            (guardadoCambiado)="alCambiarGuardado(publicacion._id, $event)"
+          />
+        } @empty {
+          <section class="estado">
+            <h2>Todavía no guardaste publicaciones</h2>
+            <p>Tocá "Guardar" en cualquier publicación del feed y va a aparecer acá.</p>
+          </section>
+        }
+      </div>
+    }
+  </div>
+</main>

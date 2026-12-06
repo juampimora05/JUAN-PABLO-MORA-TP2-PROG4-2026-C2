@@ -16,8 +16,25 @@ export interface Publicacion {
     fotoPerfil: string;
   } | null;
   meGusta: string[];
+  // Sprint 6: opcionales porque las publicaciones viejas pueden no tenerlos.
+  guardadoPor?: string[];
+  cantidadCompartidos?: number;
   activa: boolean;
   createdAt: string;
+}
+
+// Sprint 6: publicación que otro usuario compartió conmigo.
+export interface PublicacionCompartida {
+  _id: string;
+  compartidoPor: {
+    _id: string;
+    nombre: string;
+    apellido: string;
+    usuario: string;
+    fotoPerfil: string;
+  } | null;
+  publicacion: Publicacion;
+  fecha: string;
 }
 
 export interface RespuestaPublicaciones {
@@ -215,6 +232,46 @@ export class PublicacionesService {
     return this.http.put<{ mensaje: string; comentario: Comentario }>(
       `${this.apiUrl}/${publicacionId}/comentarios/${comentarioId}`,
       { contenido },
+      { headers: { Authorization: `Bearer ${token ?? ''}` } }
+    );
+  }
+
+
+  // Sprint 6: guardar o quitar de guardados (ambos por POST, como pide la consigna).
+  alternarGuardado(publicacionId: string, yaGuardada: boolean) {
+    const token = this.authService.obtenerToken();
+    const accion = yaGuardada ? 'quitar-guardado' : 'guardar';
+    return this.http.post<{ mensaje: string; guardada: boolean; cantidadGuardados: number }>(
+      `${this.apiUrl}/${publicacionId}/${accion}`,
+      {},
+      { headers: { Authorization: `Bearer ${token ?? ''}` } }
+    );
+  }
+
+  // Sprint 6: compartir una publicación con otro usuario.
+  compartir(publicacionId: string, receptorId: string) {
+    const token = this.authService.obtenerToken();
+    return this.http.post<{ mensaje: string; cantidadCompartidos: number }>(
+      `${this.apiUrl}/${publicacionId}/compartir`,
+      { receptorId },
+      { headers: { Authorization: `Bearer ${token ?? ''}` } }
+    );
+  }
+
+  // Sprint 6: publicaciones que guardó el usuario logueado.
+  listarGuardadas() {
+    const token = this.authService.obtenerToken();
+    return this.http.get<{ mensaje: string; publicaciones: Publicacion[] }>(
+      `${this.apiUrl}/guardadas`,
+      { headers: { Authorization: `Bearer ${token ?? ''}` } }
+    );
+  }
+
+  // Sprint 6: publicaciones que otros usuarios le compartieron al usuario logueado.
+  listarCompartidasConmigo() {
+    const token = this.authService.obtenerToken();
+    return this.http.get<{ mensaje: string; compartidas: PublicacionCompartida[] }>(
+      `${this.apiUrl}/compartidas-conmigo`,
       { headers: { Authorization: `Bearer ${token ?? ''}` } }
     );
   }

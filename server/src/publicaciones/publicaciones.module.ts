@@ -12,6 +12,10 @@ import {
   MeGustaRegistro,
   MeGustaRegistroSchema
 } from './schemas/me-gusta-registro.schema';
+import {
+  Compartido,
+  CompartidoSchema
+} from './schemas/compartido.schema';
 
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { AutenticacionModule } from '../autenticacion/autenticacion.module';
@@ -28,6 +32,10 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
       {
         name: MeGustaRegistro.name,
         schema: MeGustaRegistroSchema
+      },
+      {
+        name: Compartido.name,
+        schema: CompartidoSchema
       }
     ]),
     UsuariosModule,

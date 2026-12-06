@@ -78,6 +78,21 @@ export class UsuariosService {
 
 
 
+  // Sprint 6: usuarios activos con datos mínimos, para elegir a quién compartir.
+  async listarActivosPublicos(excluirId: string) {
+    const usuarios = await this.usuarioModel.find({ activo: true, _id: { $ne: excluirId } })
+      .select('nombre apellido usuario fotoPerfil')
+      .sort({ nombre: 1, apellido: 1 });
+
+    return usuarios.map(u => ({
+      id: u.id,
+      nombre: u.nombre,
+      apellido: u.apellido,
+      usuario: u.usuario,
+      fotoPerfil: u.fotoPerfil
+    }));
+  }
+
   /** Listado administrativo: nunca enviamos el hash de contraseña ni los IDs de Cloudinary. */
   async listarParaAdministrador() {
     const usuarios = await this.usuarioModel.find()

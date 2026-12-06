@@ -20,6 +20,20 @@ export class PerfilesController {
     private readonly perfilesService: PerfilesService
   ) {}
 
+  // Sprint 6: usuarios disponibles para compartirles una publicación.
+  @Get()
+  async listarUsuarios(@Req() request: RequestAutenticado) {
+
+    const usuarios = await this.perfilesService.listarUsuarios(
+      request.usuarioActual!.id
+    );
+
+    return {
+      mensaje: 'Usuarios obtenidos correctamente',
+      usuarios
+    };
+  }
+
   @Get(':id')
   async obtenerPerfil(
     @Param('id') perfilId: string,

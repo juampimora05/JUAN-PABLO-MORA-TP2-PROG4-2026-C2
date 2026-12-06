@@ -1,0 +1,58 @@
+<app-navbar></app-navbar>
+
+<main class="detalle-page">
+  <div class="detalle-contenedor">
+
+    <header class="detalle-encabezado">
+      <span class="detalle-etiqueta">PICALA / TE LAS PASARON</span>
+      <h1>Compartidos conmigo</h1>
+      <p>Publicaciones que otros hinchas compartieron con vos.</p>
+    </header>
+
+    @if (cargando) {
+      <div class="estado" role="status">Cargando publicaciones compartidas...</div>
+    } @else if (error) {
+      <section class="estado" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="boton-reintentar" (click)="cargar()">Reintentar</button>
+      </section>
+    } @else {
+      <div class="lista-publicaciones">
+        @for (item of compartidas; track item._id) {
+          <article class="item-compartido">
+
+            <!-- Quién compartió la publicación y cuándo. -->
+            <div class="compartido-por">
+              <a class="compartido-avatar" [routerLink]="['/perfil', item.compartidoPor?._id]" [attr.aria-label]="'Ver perfil de ' + (item.compartidoPor | nombreCompleto)">
+                @if (item.compartidoPor?.fotoPerfil) {
+                  <img [src]="item.compartidoPor?.fotoPerfil" alt="" appImagenRespaldo />
+                } @else {
+                  {{ item.compartidoPor?.nombre | inicialNombre }}
+                }
+              </a>
+              <p>
+                <a class="compartido-nombre" [routerLink]="['/perfil', item.compartidoPor?._id]">{{ item.compartidoPor | nombreCompleto }}</a>
+                te compartió esta publicación
+                <span class="compartido-fecha">{{ item.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+              </p>
+            </div>
+
+            <app-publicacion-card
+              [publicacion]="item.publicacion"
+              [leGusta]="leGusta(item.publicacion)"
+              [actualizandoMeGusta]="actualizandoMeGusta.has(item.publicacion._id)"
+              (verDetalleClick)="verDetalle(item.publicacion._id)"
+              (comentariosClick)="verDetalle(item.publicacion._id)"
+              (meGustaClick)="alternarMeGusta(item.publicacion)"
+            />
+          </article>
+        } @empty {
+          <section class="estado">
+            <h2>Nadie te compartió publicaciones todavía</h2>
+            <p>Cuando alguien use "Compartir" y te elija, la publicación va a aparecer acá.</p>
+          </section>
+        }
+      </div>
+    }
+  </div>
+</main>

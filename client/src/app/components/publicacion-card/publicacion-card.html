@@ -82,6 +82,32 @@
 
               </button>
 
+              <!-- Sprint 6: guardar y quitar de guardados; indica el estado actual. -->
+              <button
+                type="button"
+                class="btn-guardar"
+                [class.activo]="guardada"
+                [disabled]="actualizandoGuardado"
+                [attr.aria-pressed]="guardada"
+                (click)="alternarGuardado()"
+              >
+                <svg class="icono-svg icono-guardar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <span>{{ guardada ? 'Guardada' : 'Guardar' }}</span>
+              </button>
+
+              <!-- Sprint 6: abre el modal para elegir a quién compartir. -->
+              <button
+                type="button"
+                class="btn-compartir"
+                (click)="abrirCompartir()"
+              >
+                <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4m0-11-6.8 4"/></svg>
+                <span>Compartir</span>
+                @if (publicacion.cantidadCompartidos) {
+                  <span class="contador-compartidos">{{ publicacion.cantidadCompartidos | cantidadCompacta }}</span>
+                }
+              </button>
+
 
               @if (esPropia) {
 
@@ -110,6 +136,24 @@
 
 
             </div>
+
+
+            <!-- Sprint 6: resultado de guardar o compartir, sin usar alert(). -->
+            @if (mensajeAccion) {
+              <p class="mensaje-accion" [class.mensaje-accion--error]="mensajeAccionEsError" role="status" aria-live="polite">
+                {{ mensajeAccion }}
+                <button type="button" class="mensaje-accion-cerrar" (click)="mensajeAccion = ''">Cerrar</button>
+              </p>
+            }
+
+            @if (modalCompartirAbierto) {
+              <app-modal-compartir
+                [publicacionId]="publicacion._id"
+                [tituloPublicacion]="publicacion.titulo"
+                (cerrar)="modalCompartirAbierto = false"
+                (compartida)="alCompartir($event)"
+              />
+            }
 
 
             @if (comentariosAbiertos) {

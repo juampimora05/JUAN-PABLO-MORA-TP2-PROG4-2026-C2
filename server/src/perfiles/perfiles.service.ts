@@ -23,6 +23,11 @@ export class PerfilesService {
     private usuariosService: UsuariosService
   ) {}
 
+  // Sprint 6: lista de usuarios para el modal de compartir (sin incluir al que consulta).
+  async listarUsuarios(usuarioActualId: string) {
+    return this.usuariosService.listarActivosPublicos(usuarioActualId);
+  }
+
   // Sprint 5: devuelve los datos públicos de un usuario y registra la visita.
   async obtenerPerfil(perfilId: string, visitanteId: string) {
 

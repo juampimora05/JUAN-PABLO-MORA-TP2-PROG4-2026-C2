@@ -54,6 +54,20 @@ export const routes: Routes = [
         .then(m => m.PerfilUsuario)
   },
   {
+    path: 'guardados',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/guardados/guardados')
+        .then(m => m.Guardados)
+  },
+  {
+    path: 'compartidos',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/compartidos/compartidos')
+        .then(m => m.Compartidos)
+  },
+  {
     path: 'dashboard/usuarios',
     canActivate: [authGuard, adminGuard],
     loadComponent: () =>

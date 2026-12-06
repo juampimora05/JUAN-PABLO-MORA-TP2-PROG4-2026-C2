@@ -1,0 +1,59 @@
+<div class="modal-fondo" (click)="cerrarDesdeFondo($event)">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-compartir">
+
+    <header class="modal-encabezado">
+      <div>
+        <span class="modal-etiqueta">COMPARTIR PUBLICACIÓN</span>
+        <h2 id="titulo-modal-compartir">¿Con quién la querés compartir?</h2>
+        @if (tituloPublicacion) {
+          <p class="modal-subtitulo">{{ tituloPublicacion }}</p>
+        }
+      </div>
+      <button type="button" class="modal-cerrar" aria-label="Cerrar" [disabled]="enviando" (click)="cerrar.emit()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+
+    <label class="modal-buscar" for="buscar-usuario">
+      <span>Buscar usuario</span>
+      <input id="buscar-usuario" type="search" name="busqueda" [(ngModel)]="busqueda" placeholder="Nombre, apellido o usuario" appAutoFoco />
+    </label>
+
+    <div class="modal-lista" role="radiogroup" aria-label="Usuarios disponibles">
+      @if (cargando) {
+        <p class="modal-estado" role="status">Cargando usuarios...</p>
+      } @else {
+        @for (usuario of usuariosFiltrados; track usuario.id) {
+          <label class="modal-usuario" [class.seleccionado]="seleccionadoId === usuario.id">
+            <input type="radio" name="receptor" [value]="usuario.id" [(ngModel)]="seleccionadoId" />
+            <span class="modal-avatar">
+              @if (usuario.fotoPerfil) {
+                <img [src]="usuario.fotoPerfil" alt="" appImagenRespaldo />
+              } @else {
+                {{ usuario.nombre | inicialNombre }}
+              }
+            </span>
+            <span class="modal-usuario-datos">
+              <strong>{{ usuario.nombre }} {{ usuario.apellido }}</strong>
+              <small>&#64;{{ usuario.usuario }}</small>
+            </span>
+          </label>
+        } @empty {
+          <p class="modal-estado">No se encontraron usuarios.</p>
+        }
+      }
+    </div>
+
+    @if (error) {
+      <p class="modal-error" role="alert">{{ error }}</p>
+    }
+
+    <footer class="modal-acciones">
+      <button type="button" class="modal-boton modal-boton--secundario" [disabled]="enviando" (click)="cerrar.emit()">Cancelar</button>
+      <button type="button" class="modal-boton" [disabled]="!seleccionadoId || enviando" (click)="confirmar()">
+        {{ enviando ? 'Compartiendo...' : 'Compartir' }}
+      </button>
+    </footer>
+
+  </section>
+</div>

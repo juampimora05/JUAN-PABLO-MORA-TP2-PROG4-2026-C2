@@ -1,0 +1,5 @@
+/* Sprint 6: complementa los estilos de la página de detalle */
+.lista-publicaciones { display: flex; flex-direction: column; gap: 22px; }
+.estado h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.estado p { margin: 0; color: #b1c2df; }
+.boton-reintentar { margin-top: 14px; padding: 10px 16px; border: 0; border-radius: 9px; background: #4fd4a0; color: #071d1b; font: inherit; font-weight: 800; cursor: pointer; }
