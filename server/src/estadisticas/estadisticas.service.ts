@@ -3,12 +3,18 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Publicacion, PublicacionDocument } from '../publicaciones/schemas/publicacion.schema';
 import { Comentario, ComentarioDocument } from '../comentarios/schemas/comentario.schema';
+import { Ingreso, IngresoDocument } from '../autenticacion/schemas/ingreso.schema';
+import { VisitaPerfil, VisitaPerfilDocument } from '../perfiles/schemas/visita-perfil.schema';
+import { MeGustaRegistro, MeGustaRegistroDocument } from '../publicaciones/schemas/me-gusta-registro.schema';
 
 @Injectable()
 export class EstadisticasService {
   constructor(
     @InjectModel(Publicacion.name) private readonly publicaciones: Model<PublicacionDocument>,
-    @InjectModel(Comentario.name) private readonly comentarios: Model<ComentarioDocument>
+    @InjectModel(Comentario.name) private readonly comentarios: Model<ComentarioDocument>,
+    @InjectModel(Ingreso.name) private readonly ingresos: Model<IngresoDocument>,
+    @InjectModel(VisitaPerfil.name) private readonly visitas: Model<VisitaPerfilDocument>,
+    @InjectModel(MeGustaRegistro.name) private readonly meGustas: Model<MeGustaRegistroDocument>
   ) {}
 
   private rango(desde: string, hasta: string): { $gte: Date; $lt: Date } {
@@ -84,6 +90,62 @@ export class EstadisticasService {
         cantidad: 1
       } },
       { $sort: { cantidad: -1, titulo: 1 } }
+    ]);
+    return { desde, hasta, registros, total: registros.reduce((sum, v) => sum + v.cantidad, 0) };
+  }
+
+  // Sprint 5: agrupa los registros por usuario y le agrega su nombre.
+  private agruparPorUsuario(campo: string) {
+    return [
+      { $group: { _id: `$${campo}`, cantidad: { $sum: 1 } } },
+      { $lookup: { from: 'usuarios', localField: '_id', foreignField: '_id', as: 'usuario' } },
+      { $unwind: { path: '$usuario', preserveNullAndEmptyArrays: true } },
+      { $project: {
+        _id: 0,
+        usuarioId: { $toString: '$_id' },
+        nombre: { $trim: { input: { $concat: [
+          { $ifNull: ['$usuario.nombre', 'Usuario'] }, ' ',
+          { $ifNull: ['$usuario.apellido', 'eliminado'] }
+        ] } } },
+        cantidad: 1
+      } },
+      { $sort: { cantidad: -1 as const, nombre: 1 as const } }
+    ];
+  }
+
+  async ingresosPorUsuario(desde: string, hasta: string) {
+    const registros = await this.ingresos.aggregate<{
+      usuarioId: string; nombre: string; cantidad: number;
+    }>([
+      { $match: { createdAt: this.rango(desde, hasta) } },
+      ...this.agruparPorUsuario('usuario')
+    ]);
+    return { desde, hasta, registros, total: registros.reduce((sum, v) => sum + v.cantidad, 0) };
+  }
+
+  async visitasPorPerfil(desde: string, hasta: string) {
+    // Se descartan las visitas de un usuario a su propio perfil.
+    const registros = await this.visitas.aggregate<{
+      usuarioId: string; nombre: string; cantidad: number;
+    }>([
+      { $match: {
+        createdAt: this.rango(desde, hasta),
+        $expr: { $ne: ['$perfil', '$visitante'] }
+      } },
+      ...this.agruparPorUsuario('perfil')
+    ]);
+    return { desde, hasta, registros, total: registros.reduce((sum, v) => sum + v.cantidad, 0) };
+  }
+
+  async meGustaPorDia(desde: string, hasta: string) {
+    const registros = await this.meGustas.aggregate<{ fecha: string; cantidad: number }>([
+      { $match: { createdAt: this.rango(desde, hasta) } },
+      { $group: {
+        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'UTC' } },
+        cantidad: { $sum: 1 }
+      } },
+      { $project: { _id: 0, fecha: '$_id', cantidad: 1 } },
+      { $sort: { fecha: 1 } }
     ]);
     return { desde, hasta, registros, total: registros.reduce((sum, v) => sum + v.cantidad, 0) };
   }

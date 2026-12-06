@@ -1,6 +1,6 @@
-#!/usr/bin/env node
+
 'use strict';
-// Ejecutar desde client/ con: node scripts/fix-service-worker.cjs
+
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -12,7 +12,7 @@ if (!fs.existsSync(packagePath)) {
 }
 let version;
 try {
-  // Usa exactamente la versión ya instalada para evitar conflictos de peer dependencies.
+  
   const corePkg = require.resolve('@angular/core/package.json', {paths:[root]});
   version = JSON.parse(fs.readFileSync(corePkg,'utf8')).version;
 } catch (error) {

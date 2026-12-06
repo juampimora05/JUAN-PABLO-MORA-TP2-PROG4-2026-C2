@@ -54,7 +54,7 @@ export class AuthService {
 
   private temporizadorAviso: ReturnType<typeof setTimeout> | null = null;
   private temporizadorExpiracion: ReturnType<typeof setTimeout> | null = null;
-  private readonly anticipacionAvisoMs = 1 * 60 * 1000;
+  private readonly anticipacionAvisoMs = 5 * 60 * 1000;
 
 
   registrar(datos: FormData) {

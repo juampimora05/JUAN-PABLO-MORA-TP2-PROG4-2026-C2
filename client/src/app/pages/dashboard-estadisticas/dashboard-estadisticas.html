@@ -4,13 +4,13 @@
     <header class="encabezado">
       <span class="etiqueta">PICALA / ADMINISTRACIÓN</span>
       <h1>Estadísticas de la comunidad</h1>
-      <p>Actividad de publicaciones y comentarios. Solo para administradores.</p>
+      <p>Actividad de publicaciones, comentarios, ingresos, visitas y Me gusta. Solo para administradores.</p>
     </header>
 
     <section class="panel filtros" aria-label="Filtrar por período">
       <div>
         <h2>Elegí un período</h2>
-        <p>Las tres estadísticas se actualizan con las mismas fechas.</p>
+        <p>Todas las estadísticas se actualizan con las mismas fechas.</p>
       </div>
       <form (ngSubmit)="consultar()">
         <label for="desde">Desde
@@ -35,6 +35,9 @@
         <article class="resumen-card"><span>Publicaciones activas creadas</span><strong>{{ totalPublicaciones }}</strong></article>
         <article class="resumen-card"><span>Comentarios activos creados</span><strong>{{ totalComentarios }}</strong></article>
         <article class="resumen-card"><span>Usuarios que publicaron</span><strong>{{ publicaciones.length }}</strong></article>
+        <article class="resumen-card"><span>Ingresos a la aplicación</span><strong>{{ totalIngresos }}</strong></article>
+        <article class="resumen-card"><span>Visitas a perfiles</span><strong>{{ totalVisitas }}</strong></article>
+        <article class="resumen-card"><span>Me gusta otorgados</span><strong>{{ totalMeGusta }}</strong></article>
       </div>
 
       <section class="panel" aria-labelledby="titulo-publicaciones">
@@ -109,7 +112,81 @@
           </details>
         }
       </section>
-      <p class="nota">Se contabilizan publicaciones y comentarios activos según su fecha de creación (UTC). Editar un comentario no cambia su fecha de creación. La baja lógica excluye documentos inactivos.</p>
+      <!-- Sprint 5: estadística 04, columnas verticales. -->
+      <section class="panel" aria-labelledby="titulo-ingresos">
+        <div class="panel-head"><span class="numero">04</span><div><h2 id="titulo-ingresos">Ingresos por usuario</h2><p>Gráfico de columnas; cuenta cada inicio de sesión correcto.</p></div></div>
+        @if (ingresos.length === 0) {
+          <p class="sin-datos">No hubo ingresos en este período.</p>
+        } @else {
+          <div class="columnas" role="img" aria-label="Gráfico de ingresos por usuario">
+            @for (fila of ingresos; track fila.usuarioId) {
+              <div class="columna" [title]="fila.nombre + ': ' + fila.cantidad">
+                <strong>{{ fila.cantidad }}</strong>
+                <div class="pista-columna"><div class="relleno-columna" [style.height.%]="altoColumna(fila.cantidad)"></div></div>
+                <span class="nombre-columna">{{ fila.nombre }}</span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Sprint 5: estadística 05, dona. -->
+      <section class="panel" aria-labelledby="titulo-visitas">
+        <div class="panel-head"><span class="numero">05</span><div><h2 id="titulo-visitas">Visitas a perfiles</h2><p>Gráfico de dona; no cuenta las visitas de un usuario a su propio perfil.</p></div></div>
+        @if (visitas.length === 0) {
+          <p class="sin-datos">No hubo visitas a perfiles en este período.</p>
+        } @else {
+          <div class="circular-layout">
+            <div class="circular dona" [style.background]="graficoDona" role="img" aria-label="Distribución de visitas por perfil">
+              <div class="centro-circular centro-dona"><strong>{{ totalVisitas }}</strong><span>visitas</span></div>
+            </div>
+            <div class="leyenda">
+              @for (segmento of segmentosVisitas; track segmento.nombre + $index) {
+                <div class="fila-leyenda">
+                  <span class="muestra-color" [style.background]="segmento.color"></span>
+                  <span class="texto-leyenda" [title]="segmento.nombre">{{ segmento.nombre }}</span>
+                  <strong>{{ segmento.cantidad }} ({{ segmento.porcentaje.toFixed(1) }}%)</strong>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Sprint 5: estadística 06, área. -->
+      <section class="panel" aria-labelledby="titulo-me-gusta">
+        <div class="panel-head"><span class="numero">06</span><div><h2 id="titulo-me-gusta">Me gusta otorgados por día</h2><p>Gráfico de área; incluye los días con cero Me gusta.</p></div></div>
+        @if (totalMeGusta === 0) {
+          <p class="sin-datos">No se otorgaron Me gusta en este período.</p>
+        } @else {
+          <div class="grafico-linea">
+            <svg viewBox="0 0 600 205" role="img" aria-label="Gráfico de Me gusta por día">
+              <defs>
+                <linearGradient id="degradado-me-gusta" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f58a92" stop-opacity=".75"/>
+                  <stop offset="100%" stop-color="#f58a92" stop-opacity=".05"/>
+                </linearGradient>
+              </defs>
+              <line x1="30" y1="165" x2="570" y2="165" stroke="#5c7390" stroke-width="1"/>
+              <line x1="30" y1="25" x2="30" y2="165" stroke="#5c7390" stroke-width="1"/>
+              <polygon [attr.points]="puntosArea" fill="url(#degradado-me-gusta)" stroke="#f58a92" stroke-width="2.5" stroke-linejoin="round"/>
+              <text x="26" y="29" fill="#bed0df" text-anchor="end" font-size="12">{{ maxMeGustaDia }}</text>
+              <text x="26" y="168" fill="#bed0df" text-anchor="end" font-size="12">0</text>
+              <text x="30" y="190" fill="#bed0df" text-anchor="start" font-size="12">{{ diasMeGusta[0]?.fecha }}</text>
+              <text x="570" y="190" fill="#bed0df" text-anchor="end" font-size="12">{{ diasMeGusta.at(-1)?.fecha }}</text>
+            </svg>
+          </div>
+          <details class="detalle-datos"><summary>Ver cantidades por día</summary>
+            <div class="dias-datos">
+              @for (dia of diasMeGusta; track dia.fecha) {
+                <span>{{ dia.fecha }}: <strong>{{ dia.cantidad }}</strong></span>
+              }
+            </div>
+          </details>
+        }
+      </section>
+
+      <p class="nota">Se contabilizan publicaciones y comentarios activos según su fecha de creación (UTC). Editar un comentario no cambia su fecha de creación. La baja lógica excluye documentos inactivos. Los Me gusta se registran con fecha desde el Sprint 5; si se quita un Me gusta deja de contarse.</p>
     }
   </div>
 </main>

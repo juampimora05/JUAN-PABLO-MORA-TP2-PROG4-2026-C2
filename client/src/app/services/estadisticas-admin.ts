@@ -7,6 +7,9 @@ import { AuthService } from './auth';
 export interface RegistroPublicacionesUsuario { usuarioId: string; nombre: string; cantidad: number; }
 export interface RegistroComentariosDia { fecha: string; cantidad: number; }
 export interface RegistroComentariosPublicacion { publicacionId: string; titulo: string; cantidad: number; }
+// Sprint 5: ingresos y visitas se agrupan por usuario; los Me gusta por día.
+export interface RegistroPorUsuario { usuarioId: string; nombre: string; cantidad: number; }
+export interface RegistroPorDia { fecha: string; cantidad: number; }
 export interface RespuestaEstadistica<T> { desde: string; hasta: string; total: number; registros: T[]; }
 
 @Injectable({ providedIn: 'root' })
@@ -27,6 +30,15 @@ export class EstadisticasAdminService {
       ),
       comentariosPublicacion: this.http.get<RespuestaEstadistica<RegistroComentariosPublicacion>>(
         `${this.url}/comentarios-por-publicacion`, { headers, params }
+      ),
+      ingresos: this.http.get<RespuestaEstadistica<RegistroPorUsuario>>(
+        `${this.url}/ingresos-por-usuario`, { headers, params }
+      ),
+      visitas: this.http.get<RespuestaEstadistica<RegistroPorUsuario>>(
+        `${this.url}/visitas-por-perfil`, { headers, params }
+      ),
+      meGustaDia: this.http.get<RespuestaEstadistica<RegistroPorDia>>(
+        `${this.url}/me-gusta-por-dia`, { headers, params }
       )
     });
   }

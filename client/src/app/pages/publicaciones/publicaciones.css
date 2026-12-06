@@ -329,3 +329,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .crear-publicacion-control { flex-direction: column; align-items: stretch; gap: 18px; padding: 19px; }
   .btn-abrir-publicacion { width: 100%; }
 }
+
+/* Sprint 5: estados del scroll infinito */
+.scroll-centinela { height: 1px; }
+.scroll-estado { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; padding: 16px; color: #c4d1e9; font-size: 14px; font-weight: 700; }
+.scroll-estado--error { color: #ffb8c7; }
+.scroll-spinner { width: 20px; height: 20px; border: 3px solid rgba(121, 231, 190, .25); border-top-color: #79e7be; border-radius: 50%; animation: scroll-girar .8s linear infinite; }
+.scroll-fin { margin: 26px 0 0; text-align: center; color: #8fa0bd; font-size: 13px; letter-spacing: .4px; }
+@keyframes scroll-girar { to { transform: rotate(360deg); } }

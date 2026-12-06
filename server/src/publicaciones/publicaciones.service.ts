@@ -14,6 +14,11 @@ import {
   PublicacionDocument
 } from './schemas/publicacion.schema';
 
+import {
+  MeGustaRegistro,
+  MeGustaRegistroDocument
+} from './schemas/me-gusta-registro.schema';
+
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { UsuariosService } from '../usuarios/usuarios.service';
 
@@ -23,6 +28,9 @@ export class PublicacionesService {
   constructor(
     @InjectModel(Publicacion.name)
     private publicacionModel: Model<PublicacionDocument>,
+
+    @InjectModel(MeGustaRegistro.name)
+    private meGustaRegistroModel: Model<MeGustaRegistroDocument>,
 
     private usuariosService: UsuariosService
   ) {}
@@ -76,8 +84,6 @@ export class PublicacionesService {
     usuarioId?: string
   ) {
 
-    console.log('Usuario recibido en service:', usuarioId);
-
     // 1. Filtrar siempre publicaciones activas.
     const filtro: {
       activa: boolean;
@@ -97,27 +103,6 @@ export class PublicacionesService {
 
       filtro.autor = new Types.ObjectId(usuarioId);
     }
-    console.log('Filtro aplicado a MongoDB:', filtro);
-
-
-    const pruebaFiltro = await this.publicacionModel
-      .find(filtro)
-      .select('titulo autor activa')
-      .lean()
-      .exec();
-
-    console.log(
-      'Cantidad de publicaciones filtradas:',
-      pruebaFiltro.length
-    );
-
-    console.log(
-      'Autores encontrados:',
-      pruebaFiltro.map((publicacion) =>
-        publicacion.autor?.toString()
-      )
-    );
-
 
     let publicaciones;
 
@@ -241,6 +226,13 @@ export class PublicacionesService {
       );
     }
 
+    // Sprint 5: guardar la fecha del Me gusta para las estadísticas.
+    await this.meGustaRegistroModel.updateOne(
+      { usuario: idUsuario, publicacion: actualizada._id },
+      { $setOnInsert: { usuario: idUsuario, publicacion: actualizada._id } },
+      { upsert: true }
+    );
+
     return {
       mensaje: 'Me gusta agregado correctamente',
       meGusta: true,
@@ -292,6 +284,12 @@ export class PublicacionesService {
         'Todavía no le diste Me gusta a esta publicación'
       );
     }
+
+    // Sprint 5: si se quita el Me gusta, deja de contar en las estadísticas.
+    await this.meGustaRegistroModel.deleteOne({
+      usuario: idUsuario,
+      publicacion: actualizada._id
+    });
 
     return {
       mensaje: 'Me gusta eliminado correctamente',

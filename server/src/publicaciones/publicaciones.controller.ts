@@ -106,8 +106,6 @@ export class PublicacionesController {
     usuarioId?: string
   ) {
 
-    console.log('Usuario recibido en controller:', usuarioId);
-
     if (offset < 0) {
       throw new BadRequestException(
         'El offset no puede ser negativo'

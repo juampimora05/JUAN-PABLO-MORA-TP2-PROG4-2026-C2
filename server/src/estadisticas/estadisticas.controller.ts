@@ -22,4 +22,22 @@ export class EstadisticasController {
   comentariosPorPublicacion(@Query('desde') desde: string, @Query('hasta') hasta: string) {
     return this.estadisticas.comentariosPorPublicacion(desde, hasta);
   }
+
+  // Sprint 5: cantidad de logins por usuario.
+  @Get('ingresos-por-usuario')
+  ingresosPorUsuario(@Query('desde') desde: string, @Query('hasta') hasta: string) {
+    return this.estadisticas.ingresosPorUsuario(desde, hasta);
+  }
+
+  // Sprint 5: visitas recibidas por cada perfil (sin contar las propias).
+  @Get('visitas-por-perfil')
+  visitasPorPerfil(@Query('desde') desde: string, @Query('hasta') hasta: string) {
+    return this.estadisticas.visitasPorPerfil(desde, hasta);
+  }
+
+  // Sprint 5: cantidad de Me gusta otorgados por día.
+  @Get('me-gusta-por-dia')
+  meGustaPorDia(@Query('desde') desde: string, @Query('hasta') hasta: string) {
+    return this.estadisticas.meGustaPorDia(desde, hasta);
+  }
 }

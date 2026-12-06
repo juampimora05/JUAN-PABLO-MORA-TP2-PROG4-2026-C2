@@ -8,6 +8,10 @@ import {
   Publicacion,
   PublicacionSchema
 } from './schemas/publicacion.schema';
+import {
+  MeGustaRegistro,
+  MeGustaRegistroSchema
+} from './schemas/me-gusta-registro.schema';
 
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { AutenticacionModule } from '../autenticacion/autenticacion.module';
@@ -20,6 +24,10 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
       {
         name: Publicacion.name,
         schema: PublicacionSchema
+      },
+      {
+        name: MeGustaRegistro.name,
+        schema: MeGustaRegistroSchema
       }
     ]),
     UsuariosModule,

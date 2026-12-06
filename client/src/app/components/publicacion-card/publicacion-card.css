@@ -141,3 +141,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
 /* Directiva personalizada: comentario del usuario autenticado. */
 .comentario.comentario-propio { border-left: 3px solid #57d8ae; padding-left: .85rem; background: rgba(27, 160, 115, .065); }
+
+/* Sprint 5: enlaces al perfil del autor */
+a.avatar { text-decoration: none; }
+a.avatar:hover { border-color: #87d9f7; }
+.enlace-autor { font-size: 14px; font-weight: 700; color: #f1f7ff; text-decoration: none; overflow-wrap: anywhere; }
+.enlace-autor:hover { color: #87d9f7; text-decoration: underline; }
+.enlace-autor--comentario { font-size: 13px; }
+a.avatar:focus-visible, .enlace-autor:focus-visible { outline: 3px solid #72d6ee; outline-offset: 3px; }

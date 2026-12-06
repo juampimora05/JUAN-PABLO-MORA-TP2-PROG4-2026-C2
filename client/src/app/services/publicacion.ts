@@ -72,6 +72,14 @@ export class PublicacionesService {
   }
 
 
+  // Sprint 5: últimas publicaciones de un usuario puntual.
+  listarDeUsuario(usuarioId: string, limit = 3) {
+    return this.http.get<RespuestaPublicaciones>(
+      this.apiUrl,
+      { params: { offset: 0, limit, orden: 'recientes', usuarioId } }
+    );
+  }
+
   obtenerPorId(publicacionId: string) {
     return this.http.get<{ mensaje: string; publicacion: Publicacion }>(
       `${this.apiUrl}/${publicacionId}`

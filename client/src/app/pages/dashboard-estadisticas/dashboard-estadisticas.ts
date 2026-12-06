@@ -4,7 +4,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Navbar } from '../../components/navbar/navbar';
 import {
   EstadisticasAdminService, RegistroPublicacionesUsuario,
-  RegistroComentariosDia, RegistroComentariosPublicacion
+  RegistroComentariosDia, RegistroComentariosPublicacion,
+  RegistroPorUsuario, RegistroPorDia
 } from '../../services/estadisticas-admin';
 
 type Segmento = { nombre: string; cantidad: number; porcentaje: number; color: string };
@@ -33,6 +34,14 @@ export class DashboardEstadisticas implements OnInit {
   totalPublicaciones = 0;
   totalComentarios = 0;
 
+  // Sprint 5: datos de los tres gráficos nuevos.
+  ingresos: RegistroPorUsuario[] = [];
+  visitas: RegistroPorUsuario[] = [];
+  meGustaDia: RegistroPorDia[] = [];
+  totalIngresos = 0;
+  totalVisitas = 0;
+  totalMeGusta = 0;
+
   ngOnInit(): void { this.consultar(); }
 
   consultar(): void {
@@ -59,6 +68,12 @@ export class DashboardEstadisticas implements OnInit {
         this.comentariosPublicacion = respuesta.comentariosPublicacion.registros;
         this.totalPublicaciones = respuesta.publicaciones.total;
         this.totalComentarios = respuesta.comentariosDia.total;
+        this.ingresos = respuesta.ingresos.registros;
+        this.visitas = respuesta.visitas.registros;
+        this.meGustaDia = respuesta.meGustaDia.registros;
+        this.totalIngresos = respuesta.ingresos.total;
+        this.totalVisitas = respuesta.visitas.total;
+        this.totalMeGusta = respuesta.meGustaDia.total;
         this.rangoAplicado = `${this.desde} al ${this.hasta}`;
         this.cargando = false;
         this.cdr.markForCheck();
@@ -129,6 +144,65 @@ export class DashboardEstadisticas implements OnInit {
       return `${segmento.color} ${inicio.toFixed(3)}% ${cursor.toFixed(3)}%`;
     });
     return `conic-gradient(${partes.join(', ')})`;
+  }
+
+  // Sprint 5: gráfico de columnas verticales para los ingresos por usuario.
+  get maxIngresos(): number {
+    return Math.max(1, ...this.ingresos.map(i => i.cantidad));
+  }
+  altoColumna(cantidad: number): number {
+    return cantidad / this.maxIngresos * 100;
+  }
+
+  // Sprint 5: gráfico de dona para las visitas recibidas por cada perfil.
+  get segmentosVisitas(): Segmento[] {
+    if (!this.totalVisitas) return [];
+    const principales = this.visitas.slice(0, 6).map((v, i) => ({
+      nombre: v.nombre, cantidad: v.cantidad,
+      porcentaje: v.cantidad * 100 / this.totalVisitas, color: this.colores[i]
+    }));
+    const otros = this.visitas.slice(6).reduce((acc, v) => acc + v.cantidad, 0);
+    if (otros) principales.push({ nombre: 'Otros perfiles', cantidad: otros,
+      porcentaje: otros * 100 / this.totalVisitas, color: this.colores[6] });
+    return principales;
+  }
+  get graficoDona(): string {
+    let cursor = 0;
+    const partes = this.segmentosVisitas.map(segmento => {
+      const inicio = cursor;
+      cursor += segmento.porcentaje;
+      return `${segmento.color} ${inicio.toFixed(3)}% ${cursor.toFixed(3)}%`;
+    });
+    return partes.length ? `conic-gradient(${partes.join(', ')})` : '#254461';
+  }
+
+  // Sprint 5: gráfico de área para los Me gusta por día (incluye días en cero).
+  get diasMeGusta(): RegistroPorDia[] {
+    if (!this.rangoAplicado) return [];
+    const desde = new Date(`${this.rangoAplicado.slice(0, 10)}T00:00:00.000Z`);
+    const hasta = new Date(`${this.rangoAplicado.slice(14, 24)}T00:00:00.000Z`);
+    const mapa = new Map(this.meGustaDia.map(m => [m.fecha, m.cantidad]));
+    const puntos: RegistroPorDia[] = [];
+    for (let t = desde.getTime(); t <= hasta.getTime() && puntos.length < 367; t += 86400000) {
+      const fecha = new Date(t).toISOString().slice(0, 10);
+      puntos.push({ fecha, cantidad: mapa.get(fecha) ?? 0 });
+    }
+    return puntos;
+  }
+  get maxMeGustaDia(): number { return Math.max(1, ...this.diasMeGusta.map(d => d.cantidad)); }
+  get puntosArea(): string {
+    const dias = this.diasMeGusta;
+    if (!dias.length) return '';
+    const max = this.maxMeGustaDia;
+    const linea = dias.map((item, i) => {
+      const x = 30 + (dias.length === 1 ? 270 : (i / (dias.length - 1)) * 540);
+      const y = 165 - (item.cantidad / max) * 140;
+      return `${x.toFixed(2)},${y.toFixed(2)}`;
+    });
+    // Se cierra el polígono contra el eje X para pintar el área.
+    const xFinal = dias.length === 1 ? 300 : 570;
+    const xInicial = dias.length === 1 ? 300 : 30;
+    return [`${xInicial},165`, ...linea, `${xFinal},165`].join(' ');
   }
 
   private fechaLocal(fecha: Date): string {

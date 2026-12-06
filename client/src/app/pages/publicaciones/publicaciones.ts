@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Navbar } from '../../components/navbar/navbar';
 import { AvisoExito } from '../../components/aviso-exito/aviso-exito';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
+import { ScrollInfinitoDirective } from '../../directives/scroll-infinito.directive';
 
 import {
   PublicacionesService,
@@ -16,7 +17,7 @@ import {
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [Navbar, DatePipe, FormsModule, PublicacionCard, AvisoExito],
+  imports: [Navbar, DatePipe, FormsModule, PublicacionCard, AvisoExito, ScrollInfinitoDirective],
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.css'
 })
@@ -69,9 +70,12 @@ export class Publicaciones implements OnInit {
 
   ordenSeleccionado: 'recientes' | 'antiguas' | 'mas-gustados' = 'recientes';
 
-  paginaActual = 1;
-  publicacionesPorPagina = 10;
+  // Sprint 5: scroll infinito en lugar de paginación tradicional.
+  readonly publicacionesPorBloque = 10;
   totalPublicaciones = 0;
+  hayMasPublicaciones = false;
+  cargandoMas = false;
+  errorCargarMas = '';
 
 
   comentariosPorPublicacion: Record<string, Comentario[]> = {};
@@ -165,18 +169,16 @@ export class Publicaciones implements OnInit {
 
   
   
+  // Carga el primer bloque y reinicia el feed (al entrar, ordenar o publicar).
   cargarPublicaciones(): void {
 
     this.cargando = true;
     this.error = '';
-
-    // Calcular cuántas publicaciones debemos saltear.
-    const offset =
-      (this.paginaActual - 1) * this.publicacionesPorPagina;
+    this.errorCargarMas = '';
 
     this.publicacionesService.listar(
-      offset,
-      this.publicacionesPorPagina,
+      0,
+      this.publicacionesPorBloque,
       this.ordenSeleccionado
     ).subscribe({
 
@@ -184,6 +186,7 @@ export class Publicaciones implements OnInit {
 
         this.publicaciones = respuesta.publicaciones;
         this.totalPublicaciones = respuesta.total;
+        this.hayMasPublicaciones = this.publicaciones.length < respuesta.total;
         this.cargando = false;
 
         this.cdr.markForCheck();
@@ -206,30 +209,54 @@ export class Publicaciones implements OnInit {
   }
 
 
-  paginaSiguiente(): void {
+  // Sprint 5: trae el siguiente bloque cuando el centinela aparece en pantalla.
+  cargarMasPublicaciones(): void {
 
-    if (this.cargando || !this.puedeAvanzar) {
+    if (this.cargando || this.cargandoMas || !this.hayMasPublicaciones) {
       return;
     }
 
-    this.paginaActual++;
-    this.cargarPublicaciones();
+    this.cargandoMas = true;
+    this.errorCargarMas = '';
+
+    // El offset es la cantidad ya mostrada, así no se repiten publicaciones.
+    const offset = this.publicaciones.length;
+
+    this.publicacionesService.listar(
+      offset,
+      this.publicacionesPorBloque,
+      this.ordenSeleccionado
+    ).subscribe({
+
+      next: (respuesta) => {
+
+        // Se descartan repetidas por si alguien publicó mientras scrolleábamos.
+        const idsActuales = new Set(this.publicaciones.map(p => p._id));
+        const nuevas = respuesta.publicaciones.filter(p => !idsActuales.has(p._id));
+
+        this.publicaciones = [...this.publicaciones, ...nuevas];
+        this.totalPublicaciones = respuesta.total;
+        this.hayMasPublicaciones =
+          respuesta.publicaciones.length > 0 &&
+          offset + respuesta.publicaciones.length < respuesta.total;
+        this.cargandoMas = false;
+
+        this.cdr.markForCheck();
+      },
+
+      error: () => {
+
+        this.errorCargarMas = 'No se pudieron cargar más publicaciones.';
+        this.cargandoMas = false;
+
+        this.cdr.markForCheck();
+      }
+
+    });
   }
-
-  paginaAnterior(): void {
-
-    if (this.cargando || this.paginaActual <= 1) {
-      return;
-    }
-
-    this.paginaActual--;
-    this.cargarPublicaciones();
-  }
-
 
 
   cambiarOrden(): void {
-    this.paginaActual = 1;
     this.cargarPublicaciones();
   }
 
@@ -488,19 +515,8 @@ export class Publicaciones implements OnInit {
         this.publicacionAEliminar = null;
         this.eliminandoPublicacion = false;
 
-
-        // Si eliminamos la última publicación visible,
-        // volver a la página anterior.
-        if (
-          this.publicaciones.length === 0 &&
-          this.paginaActual > 1
-        ) {
-          this.paginaActual--;
-        }
-
-        // Consultar nuevamente el feed para mantener
-        // el total y la paginación actualizados.
-        this.cargarPublicaciones();
+        // El servidor también tiene una menos, así que el offset sigue siendo correcto.
+        this.totalPublicaciones = Math.max(0, this.totalPublicaciones - 1);
 
         this.cdr.markForCheck();
       },
@@ -531,17 +547,6 @@ export class Publicaciones implements OnInit {
 
     });
   }
-
-  get totalPaginas(): number {
-    return Math.ceil(
-      this.totalPublicaciones / this.publicacionesPorPagina
-    );
-  }
-
-  get puedeAvanzar(): boolean {
-    return this.paginaActual < this.totalPaginas;
-  }
-
 
   alternarComentarios(publicacionId: string): void {
 

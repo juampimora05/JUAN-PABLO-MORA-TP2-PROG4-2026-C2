@@ -11,6 +11,7 @@ import { PublicacionesModule } from './publicaciones/publicaciones.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ComentariosModule } from './comentarios/comentarios.module';
 import { EstadisticasModule } from './estadisticas/estadisticas.module';
+import { PerfilesModule } from './perfiles/perfiles.module';
 
 
 @Module({
@@ -37,7 +38,8 @@ import { EstadisticasModule } from './estadisticas/estadisticas.module';
     PublicacionesModule,
     CloudinaryModule,
     ComentariosModule,
-    EstadisticasModule
+    EstadisticasModule,
+    PerfilesModule
   ],
   controllers: [AppController],
   providers: [AppService]

@@ -2,7 +2,9 @@
 
             <div class="publicacion-autor">
 
-              <div class="avatar">
+              <!-- Sprint 5: la foto lleva al perfil del autor. -->
+              <a class="avatar" [routerLink]="['/perfil', publicacion.autor?._id]"
+                [attr.aria-label]="'Ver perfil de ' + (publicacion.autor | nombreCompleto)">
 
                 @if (publicacion.autor?.fotoPerfil) {
                   <img
@@ -15,13 +17,13 @@
                   {{ publicacion.autor?.nombre | inicialNombre }}
                 }
 
-              </div>
+              </a>
 
               <div class="autor-datos">
 
-                <strong>
+                <a class="enlace-autor" [routerLink]="['/perfil', publicacion.autor?._id]">
                   {{ publicacion.autor | nombreCompleto }}
-                </strong>
+                </a>
 
                 <span>
                   @{{ publicacion.autor?.usuario || 'usuario' }}
@@ -129,9 +131,9 @@
 
                     <div class="comentario" [appResaltarPropio]="!!usuarioActualId && comentario.autor?._id === usuarioActualId">
 
-                      <strong>
+                      <a class="enlace-autor enlace-autor--comentario" [routerLink]="['/perfil', comentario.autor?._id]">
                         {{ comentario.autor | nombreCompleto }}
-                      </strong>
+                      </a>
 
                       <span class="comentario-fecha">
                         {{ comentario.createdAt | date:'dd/MM/yyyy HH:mm' }}

@@ -248,33 +248,30 @@
     </section>
 
 
-    @if (!cargando && !error && totalPaginas > 1) {
+    <!-- Sprint 5: scroll infinito. El centinela se recrea en cada bloque para volver a observarse. -->
+    @if (!cargando && !error) {
 
-      <div class="paginacion">
+      @if (hayMasPublicaciones && !cargandoMas && !errorCargarMas) {
+        <div class="scroll-centinela" appScrollInfinito (alcanzado)="cargarMasPublicaciones()" aria-hidden="true"></div>
+      }
 
-        <button
-          type="button"
-          class="btn-paginacion"
-          [disabled]="paginaActual === 1"
-          (click)="paginaAnterior()"
-        >
-          <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Anterior
-        </button>
+      @if (cargandoMas) {
+        <div class="scroll-estado" role="status">
+          <span class="scroll-spinner" aria-hidden="true"></span>
+          Cargando más publicaciones...
+        </div>
+      }
 
-        <span class="paginacion-info">
-          Página {{ paginaActual }} de {{ totalPaginas }}
-        </span>
+      @if (errorCargarMas) {
+        <div class="scroll-estado scroll-estado--error" role="alert">
+          {{ errorCargarMas }}
+          <button type="button" class="btn-paginacion" (click)="errorCargarMas = ''; cargarMasPublicaciones()">Reintentar</button>
+        </div>
+      }
 
-        <button
-          type="button"
-          class="btn-paginacion"
-          [disabled]="!puedeAvanzar"
-          (click)="paginaSiguiente()"
-        >
-          Siguiente <svg class="icono-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-
-      </div>
+      @if (!hayMasPublicaciones && publicaciones.length > 0) {
+        <p class="scroll-fin">Llegaste al final del feed.</p>
+      }
 
     }
 

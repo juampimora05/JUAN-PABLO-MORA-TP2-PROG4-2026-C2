@@ -14,6 +14,9 @@ import { RegistroDto } from './dto/registro.dto';
 import { LoginDto } from './dto/login.dto';
 import { EditarPerfilDto } from './dto/editar-perfil.dto';
 import { JwtService } from '@nestjs/jwt';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Ingreso, IngresoDocument } from './schemas/ingreso.schema';
 
 @Injectable()
 export class AutenticacionService {
@@ -21,7 +24,9 @@ export class AutenticacionService {
   constructor(
     private usuariosService: UsuariosService,
     private cloudinaryService: CloudinaryService,
-    private jwtService: JwtService
+    private jwtService: JwtService,
+    @InjectModel(Ingreso.name)
+    private ingresoModel: Model<IngresoDocument>
   ) {}
 
   async registrar(
@@ -180,6 +185,9 @@ export class AutenticacionService {
       sub: usuario.id,
       perfil: usuario.perfil
     });
+
+    // Sprint 5: registrar el ingreso para las estadísticas.
+    await this.ingresoModel.create({ usuario: usuario._id });
 
     // 6. Devolver el token y los datos públicos.
     return {

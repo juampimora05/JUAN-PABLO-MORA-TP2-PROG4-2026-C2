@@ -1,0 +1,154 @@
+<app-navbar></app-navbar>
+<app-aviso-exito [mensaje]="avisoExito" (cerrar)="avisoExito = ''" />
+
+<main class="perfil-page">
+  <div class="perfil-atmosfera" aria-hidden="true"></div>
+  <div class="perfil-contenedor">
+
+    <a routerLink="/publicaciones" class="perfil-volver">
+      <svg class="perfil-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      Volver al feed
+    </a>
+
+    @if (cargando) {
+      <div class="perfil-estado" role="status">
+        <span class="perfil-indicador" aria-hidden="true"></span>
+        <h2>Cargando perfil</h2>
+        <p>Estamos buscando a este hincha en la tribuna.</p>
+      </div>
+    } @else if (error) {
+      <div class="perfil-estado" role="alert">
+        <svg class="perfil-icono estado-icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 4h.01"/></svg>
+        <h2>Ocurrió un problema</h2>
+        <p>{{ error }}</p>
+        <button type="button" class="perfil-boton" (click)="cargarPerfil()">Reintentar</button>
+      </div>
+    } @else if (usuario) {
+
+      <section class="perfil-card" aria-label="Información del perfil">
+        <div class="perfil-portada" aria-hidden="true">
+          <div class="portada-estrellas"></div>
+          <div class="portada-arco portada-arco--uno"></div>
+          <div class="portada-arco portada-arco--dos"></div>
+          <div class="portada-luz portada-luz--izquierda"></div>
+          <div class="portada-luz portada-luz--derecha"></div>
+          <div class="portada-estadio"></div>
+          <span class="portada-sello">PICALA <span>/</span> LA TRIBUNA DIGITAL</span>
+        </div>
+
+        <div class="perfil-contenido">
+          <div class="perfil-encabezado">
+            <div class="perfil-avatar">
+              @if (usuario.fotoPerfil) {
+                <img [src]="usuario.fotoPerfil" [alt]="'Foto de ' + nombreCompleto" appImagenRespaldo />
+              } @else {
+                <span>{{ iniciales }}</span>
+              }
+            </div>
+
+            <div class="perfil-identidad">
+              <span class="perfil-rotulo">PERFIL DEL HINCHA</span>
+              <h1>{{ nombreCompleto }}</h1>
+              <p>&#64;{{ usuario.usuario }}</p>
+              <span class="perfil-etiqueta">
+                <svg class="perfil-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                {{ usuario.perfil }}
+              </span>
+            </div>
+          </div>
+
+          <div class="perfil-detalles">
+            <section class="perfil-seccion perfil-seccion--bio">
+              <div class="perfil-titulo-seccion">
+                <svg class="perfil-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8m-8 18h8M5 6h14v12H5z"/><path d="M8 10h8m-8 4h5"/></svg>
+                <h2>Sobre {{ usuario.nombre }}</h2>
+              </div>
+              <p class="descripcion">{{ usuario.descripcion || 'Este usuario todavía no agregó una descripción.' }}</p>
+            </section>
+
+            <section class="perfil-seccion perfil-seccion--datos">
+              <div class="perfil-titulo-seccion">
+                <svg class="perfil-icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M5.8 17c.5-2 1.5-3 3.2-3s2.7 1 3.2 3M15 9h4m-4 4h4"/></svg>
+                <h2>Ficha personal</h2>
+              </div>
+              <div class="datos-grid">
+                <div class="dato"><span>Nombre</span><strong>{{ usuario.nombre }}</strong></div>
+                <div class="dato"><span>Apellido</span><strong>{{ usuario.apellido }}</strong></div>
+                <div class="dato"><span>Usuario</span><strong>&#64;{{ usuario.usuario }}</strong></div>
+                <div class="dato"><span>Fecha de nacimiento</span><strong>{{ usuario.fechaNacimiento | date:'dd/MM/yyyy':'UTC' }}</strong></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="mis-publicaciones" aria-label="Últimas publicaciones">
+        <div class="mis-publicaciones-cabecera">
+          <div>
+            <span class="seccion-kicker">DESDE LA TRIBUNA</span>
+            <h2>
+              <svg class="perfil-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/><path d="M7 3v18"/></svg>
+              Últimas publicaciones de {{ usuario.nombre }}
+            </h2>
+          </div>
+          <span class="seccion-anotacion">Actividad reciente</span>
+        </div>
+
+        @if (cargandoPublicaciones) {
+          <div class="publicaciones-vacio" role="status"><span class="perfil-indicador" aria-hidden="true"></span><p>Cargando publicaciones...</p></div>
+        } @else if (errorPublicaciones) {
+          <div class="publicaciones-vacio" role="alert"><h3>No pudimos cargar las publicaciones</h3><p>{{ errorPublicaciones }}</p><button type="button" class="perfil-boton" (click)="cargarPublicaciones()">Reintentar</button></div>
+        } @else {
+          @for (publicacion of publicaciones; track publicacion._id) {
+            <article class="perfil-publicacion">
+              <div class="perfil-publicacion-encabezado">
+                <h3>
+                  <button type="button" class="perfil-enlace-titulo" (click)="verDetalle(publicacion._id)">{{ publicacion.titulo }}</button>
+                </h3>
+                <span>
+                  <svg class="perfil-icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  {{ publicacion.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </span>
+              </div>
+              <p>{{ publicacion.mensaje }}</p>
+              @if (publicacion.imagen) {
+                <img class="perfil-publicacion-imagen" [src]="publicacion.imagen" [alt]="publicacion.titulo" loading="lazy" />
+              }
+              <div class="perfil-publicacion-acciones">
+                <span>
+                  <svg class="perfil-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                  {{ publicacion.meGusta.length }} Me gusta
+                </span>
+                <button type="button" class="perfil-boton perfil-boton--secundario" (click)="verDetalle(publicacion._id)">Ver publicación</button>
+
+                <!-- Acción exclusiva del administrador: baja lógica. -->
+                @if (esAdministrador) {
+                  <button type="button" class="perfil-boton-eliminar" [disabled]="eliminando" (click)="solicitarEliminacion(publicacion._id)">Dar de baja</button>
+                }
+              </div>
+
+              @if (publicacionAEliminar === publicacion._id) {
+                <div class="perfil-confirmacion" role="alertdialog" aria-label="Confirmar baja de publicación">
+                  <p>¿Querés dar de baja esta publicación? Dejará de verse junto con sus comentarios.</p>
+                  @if (errorEliminacion) { <p class="perfil-error-edicion" role="alert">{{ errorEliminacion }}</p> }
+                  <div class="perfil-formulario-acciones">
+                    <button type="button" class="perfil-boton perfil-boton--secundario" [disabled]="eliminando" (click)="cancelarEliminacion()">Cancelar</button>
+                    <button type="button" class="perfil-boton-eliminar" [disabled]="eliminando" (click)="eliminarPublicacion(publicacion._id)">
+                      {{ eliminando ? 'Dando de baja...' : 'Sí, dar de baja' }}
+                    </button>
+                  </div>
+                </div>
+              }
+            </article>
+          } @empty {
+            <div class="publicaciones-vacio">
+              <svg class="perfil-icono icono-vacio" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 5 4 3-1.5 5h-5L8 8l4-3Zm-3.5 8L6 16m8.5-3 3.5 3M12 18v2"/></svg>
+              <h3>Todavía no hay publicaciones</h3>
+              <p>Cuando {{ usuario.nombre }} comparta algo, va a aparecer acá.</p>
+            </div>
+          }
+        }
+      </section>
+    }
+  </div>
+</main>
