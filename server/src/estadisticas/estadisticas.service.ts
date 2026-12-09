@@ -7,6 +7,10 @@ import { Ingreso, IngresoDocument } from '../autenticacion/schemas/ingreso.schem
 import { VisitaPerfil, VisitaPerfilDocument } from '../perfiles/schemas/visita-perfil.schema';
 import { MeGustaRegistro, MeGustaRegistroDocument } from '../publicaciones/schemas/me-gusta-registro.schema';
 
+// Los días se calculan en hora de Argentina (UTC-3, sin horario de verano), no en UTC.
+const ZONA_HORARIA = 'America/Argentina/Buenos_Aires';
+const DESFASE_HORARIO = '-03:00';
+
 @Injectable()
 export class EstadisticasService {
   constructor(
@@ -26,7 +30,8 @@ export class EstadisticasService {
       if (!Number.isFinite(fecha.getTime()) || fecha.toISOString().slice(0, 10) !== valor) {
         throw new BadRequestException('La fecha ingresada no es válida');
       }
-      return fecha;
+      // El día empieza a las 00:00 de Argentina, que son las 03:00 UTC.
+      return new Date(`${valor}T00:00:00.000${DESFASE_HORARIO}`);
     };
     const inicio = convertir(desde);
     const finInclusive = convertir(hasta);
@@ -66,7 +71,7 @@ export class EstadisticasService {
     const registros = await this.comentarios.aggregate<{ fecha: string; cantidad: number }>([
       { $match: { activo: true, createdAt: this.rango(desde, hasta) } },
       { $group: {
-        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'UTC' } },
+        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: ZONA_HORARIA } },
         cantidad: { $sum: 1 }
       } },
       { $project: { _id: 0, fecha: '$_id', cantidad: 1 } },
@@ -141,7 +146,7 @@ export class EstadisticasService {
     const registros = await this.meGustas.aggregate<{ fecha: string; cantidad: number }>([
       { $match: { createdAt: this.rango(desde, hasta) } },
       { $group: {
-        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'UTC' } },
+        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: ZONA_HORARIA } },
         cantidad: { $sum: 1 }
       } },
       { $project: { _id: 0, fecha: '$_id', cantidad: 1 } },

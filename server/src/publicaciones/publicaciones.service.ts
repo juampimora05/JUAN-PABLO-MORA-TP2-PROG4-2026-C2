@@ -241,12 +241,18 @@ export class PublicacionesService {
       );
     }
 
-    // Sprint 5: guardar la fecha del Me gusta para las estadísticas.
-    await this.meGustaRegistroModel.updateOne(
-      { usuario: idUsuario, publicacion: actualizada._id },
-      { $setOnInsert: { usuario: idUsuario, publicacion: actualizada._id } },
-      { upsert: true }
-    );
+    // Sprint 5: guardar la fecha del Me gusta; create() completa createdAt siempre.
+    try {
+      await this.meGustaRegistroModel.create({
+        usuario: idUsuario,
+        publicacion: actualizada._id
+      });
+    } catch (error) {
+      // Si el registro ya existía (11000) se ignora; cualquier otro error se informa.
+      if (!(error instanceof Error && 'code' in error && error.code === 11000)) {
+        throw error;
+      }
+    }
 
     return {
       mensaje: 'Me gusta agregado correctamente',
